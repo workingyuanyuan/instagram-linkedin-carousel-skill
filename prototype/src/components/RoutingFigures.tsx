@@ -49,18 +49,18 @@ export function ProcessFigure() {
   return (
     <svg
       className="routing-figure routing-figure--process"
-      viewBox="0 0 760 520"
+      viewBox="0 0 760 660"
       role="img"
       aria-label="AGENTS.md 路由流程"
     >
-      <path className="figure-rule" d="M90 72V448" />
-      <path className="figure-route" d="M90 72V448" />
+      <path className="figure-rule" d="M90 78V582" />
+      <path className="figure-route" d="M90 78V582" />
       <path
         className="figure-route figure-route--secondary figure-rule--dashed"
-        d="M90 354H670V166H610"
+        d="M90 456H670V204H610"
       />
       {steps.map((step, index) => {
-        const y = 72 + index * 94;
+        const y = 78 + index * 126;
         return (
           <g key={step}>
             <circle className="figure-terminal" cx="90" cy={y} r="13" />
@@ -74,7 +74,7 @@ export function ProcessFigure() {
           </g>
         );
       })}
-      <text className="figure-label" x="670" y="336" textAnchor="end">
+      <text className="figure-label" x="670" y="438" textAnchor="end">
         FALLBACK LOOP
       </text>
     </svg>
@@ -85,25 +85,25 @@ export function AllocationFigure() {
   return (
     <svg
       className="routing-figure routing-figure--allocation"
-      viewBox="0 0 760 330"
+      viewBox="0 0 760 460"
       role="img"
       aria-label="推理資源分配圖"
     >
-      <path className="figure-rule" d="M48 90H712M48 250H712" />
-      <path className="figure-route" d="M48 90H510" />
-      <path className="figure-route figure-route--secondary" d="M48 250H690" />
-      <circle className="figure-terminal" cx="510" cy="90" r="14" />
-      <circle className="figure-node" cx="690" cy="250" r="9" />
+      <path className="figure-rule" d="M48 100H712M48 310H712" />
+      <path className="figure-route" d="M48 100H510" />
+      <path className="figure-route figure-route--secondary" d="M48 310H690" />
+      <circle className="figure-terminal" cx="510" cy="100" r="14" />
+      <circle className="figure-node" cx="690" cy="310" r="9" />
       <text className="figure-index" x="48" y="58">
         HIGH REASONING
       </text>
-      <text className="figure-label figure-label--large" x="48" y="140">
+      <text className="figure-label figure-label--large" x="48" y="160">
         ARCHITECTURE / INTEGRATION / ACCEPTANCE
       </text>
-      <text className="figure-index" x="48" y="218">
+      <text className="figure-index" x="48" y="268">
         HIGH EFFICIENCY
       </text>
-      <text className="figure-label figure-label--large" x="48" y="300">
+      <text className="figure-label figure-label--large" x="48" y="370">
         CLEAR / BOUNDED / VERIFIABLE EXECUTION
       </text>
     </svg>
