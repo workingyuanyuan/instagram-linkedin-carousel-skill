@@ -14,8 +14,12 @@
 }
 
 .slide--cover h2 {
-  max-width: 8.3em;
-  font-size: 8.8cqw;
+  max-width: none;
+  font-size: 7.7cqw;
+}
+
+.cover-title > span {
+  display: block;
 }
 
 .slide-deck {
@@ -110,9 +114,9 @@
 
 .slide--process .slide-content {
   display: grid;
-  grid-template-columns: 4fr 7fr;
+  grid-template-columns: 5fr 7fr;
   align-items: center;
-  gap: 3.4cqw;
+  gap: 2cqw;
 }
 
 .process-heading {
@@ -123,7 +127,8 @@
 }
 
 .slide--process h2 {
-  font-size: 7.4cqw;
+  max-width: 4.5em;
+  font-size: 5.8cqw;
 }
 
 .routing-figure--process {

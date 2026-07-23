@@ -59,8 +59,15 @@ export function SlideSpecimen({ slide }: { slide: VisualSampleSlide }) {
           <>
             <div className="cover-copy">
               <p className="section-label">FIELD MANUAL / NO. 01</p>
-              <h2 id={`slide-title-${slide.id}`}>
-                <HighlightedTitle title={slide.title} highlight={slide.highlight} />
+              <h2
+                id={`slide-title-${slide.id}`}
+                className="cover-title"
+                aria-label={slide.title}
+              >
+                <span>
+                  別讓<mark>最強模型</mark>
+                </span>
+                <span>做所有事</span>
               </h2>
               <p className="slide-deck">{slide.body}</p>
             </div>
