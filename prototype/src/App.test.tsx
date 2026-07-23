@@ -1,0 +1,37 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { App } from "./App";
+
+describe("visual prototype controls", () => {
+  it("renders all five approved representative slides", () => {
+    render(<App />);
+
+    expect(screen.getAllByRole("article")).toHaveLength(5);
+  });
+
+  it("switches every slide to Paper mode from one accessible control", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Paper" }));
+
+    expect(screen.getByTestId("carousel-preview")).toHaveAttribute(
+      "data-surface",
+      "paper"
+    );
+    expect(screen.getByRole("button", { name: "Paper" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+  });
+
+  it("changes the global grain level without offering an off state", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Heavy" }));
+
+    expect(screen.getByTestId("carousel-preview")).toHaveStyle({
+      "--grain-opacity": "0.12"
+    });
+    expect(screen.queryByRole("button", { name: /off/i })).not.toBeInTheDocument();
+  });
+});
