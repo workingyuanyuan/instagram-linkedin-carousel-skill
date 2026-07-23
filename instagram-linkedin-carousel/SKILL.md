@@ -1,6 +1,6 @@
 ---
 name: instagram-linkedin-carousel
-description: Transform pure-text long-form writing directly into platform-specific Instagram carousels or LinkedIn document posts, then render approved copy with a fixed archival Reverse: 1999-inspired visual system. Use when a user asks to repurpose an article, essay, thread, transcript, or long post into Instagram 4:5 PNG slides or a LinkedIn multi-page PDF, including carousel planning, slide-by-slide copy review, code-drawn diagrams, preview, and export.
+description: "Transform pure-text long-form writing directly into platform-specific Instagram carousels or LinkedIn document posts, then render approved copy with a fixed archival Reverse: 1999-inspired visual system. Use when a user asks to repurpose an article, essay, thread, transcript, or long post into Instagram 4:5 PNG slides or a LinkedIn multi-page PDF, including carousel planning, slide-by-slide copy review, code-drawn diagrams, preview, and export."
 ---
 
 # Instagram-LinkedIn Carousel
@@ -44,6 +44,8 @@ Create a platform-specific companion caption/post and a slide sequence using onl
 - `conclusion`
 
 Keep one primary idea per slide. Restructure and compress the writing when useful, but preserve the author’s claims and meaning. Never invent a fact, number, quote, result, experience, proof artifact, causal claim, or screenshot.
+
+Write in the source text’s dominant language unless the user explicitly requests another language. Keep the copy renderable inside the fixed visual system: concise titles, one short supporting body, no more than six compact items, and short diagram labels. Do not knowingly present an over-dense draft for approval.
 
 Do not generate:
 

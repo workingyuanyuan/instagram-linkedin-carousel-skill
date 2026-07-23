@@ -17,6 +17,17 @@ const HASHTAG = /#[\p{L}\p{N}_]+/u;
 const EMOJI = /\p{Extended_Pictographic}/u;
 const CTA =
   /\b(follow|subscribe)\b|comment below|share this|save this|link in bio|visit (?:my|the) profile|dm me|let me know|click the link|歡迎.*(?:分享|追蹤|關注|留言)|請(?:追蹤|關注|留言|分享|收藏|訂閱)|記得(?:追蹤|關注|留言|分享|收藏|訂閱)|連結.*(?:首頁|主頁|個人檔案)|到.*個人(?:首頁|主頁|檔案)|私訊我/iu;
+const COPY_LIMITS = {
+  title: 60,
+  body: 180,
+  item: 80,
+  visualLabel: 32,
+  eyebrow: 48
+};
+
+function textLength(value) {
+  return typeof value === "string" ? [...value].length : 0;
+}
 
 function visibleStrings(deck) {
   const values = [deck.caption];
@@ -62,6 +73,11 @@ export function validateDeck(deck) {
   }
   if (typeof deck.caption !== "string" || !deck.caption.trim()) {
     errors.push("caption is required.");
+  } else {
+    const captionLimit = deck.platform === "instagram" ? 2200 : 3000;
+    if (textLength(deck.caption) > captionLimit) {
+      errors.push(`caption exceeds the ${captionLimit}-character platform limit.`);
+    }
   }
   if (!ALLOWED_SURFACES.has(deck.surface)) {
     errors.push("surface must be dark or paper.");
@@ -87,24 +103,82 @@ export function validateDeck(deck) {
     errors.push(`Pure-text decks cannot contain image fields: ${disallowedKeys.join(", ")}.`);
   }
 
+  const slideIds = [];
   deck.slides.forEach((slide, index) => {
     const label = `slides[${index}]`;
     if (!ALLOWED_SLIDE_TYPES.has(slide?.type)) {
       errors.push(`${label} has an unsupported slide type.`);
     }
+    if (typeof slide?.id !== "string" || !slide.id.trim()) {
+      errors.push(`${label}.id is required.`);
+    } else {
+      slideIds.push(slide.id);
+    }
     if (typeof slide?.title !== "string" || !slide.title.trim()) {
       errors.push(`${label}.title is required.`);
+    } else if (textLength(slide.title) > COPY_LIMITS.title) {
+      errors.push(`${label}.title exceeds ${COPY_LIMITS.title} characters.`);
     }
     if (typeof slide?.eyebrow !== "string" || !slide.eyebrow.trim()) {
       errors.push(`${label}.eyebrow is required.`);
+    } else if (textLength(slide.eyebrow) > COPY_LIMITS.eyebrow) {
+      errors.push(`${label}.eyebrow exceeds ${COPY_LIMITS.eyebrow} characters.`);
     }
-    if (slide?.items && (!Array.isArray(slide.items) || slide.items.length > 6)) {
+    if (slide?.body !== undefined && typeof slide.body !== "string") {
+      errors.push(`${label}.body must be text.`);
+    } else if (textLength(slide?.body) > COPY_LIMITS.body) {
+      errors.push(`${label}.body exceeds ${COPY_LIMITS.body} characters.`);
+    }
+    if (slide?.highlight !== undefined && typeof slide.highlight !== "string") {
+      errors.push(`${label}.highlight must be text.`);
+    }
+    if (
+      typeof slide?.highlight === "string" &&
+      slide.highlight &&
+      !slide.title?.includes(slide.highlight)
+    ) {
+      errors.push(`${label}.highlight must appear verbatim in its title.`);
+    }
+    if (slide?.items !== undefined && !Array.isArray(slide.items)) {
+      errors.push(`${label}.items must be an array.`);
+    } else if (slide?.items?.length > 6) {
       errors.push(`${label}.items must contain no more than 6 text items.`);
+    } else if (slide?.items?.some((item) => typeof item !== "string")) {
+      errors.push(`${label}.items must contain only text.`);
     }
-    if (slide?.visual && !ALLOWED_VISUALS.has(slide.visual.kind)) {
-      errors.push(`${label}.visual.kind is unsupported.`);
+    for (const item of Array.isArray(slide?.items) ? slide.items : []) {
+      if (textLength(item) > COPY_LIMITS.item) {
+        errors.push(`${label} item exceeds ${COPY_LIMITS.item} characters.`);
+      }
+    }
+    if (
+      slide?.visual !== undefined &&
+      (!slide.visual || typeof slide.visual !== "object" || Array.isArray(slide.visual))
+    ) {
+      errors.push(`${label}.visual must be an object.`);
+    } else if (slide?.visual) {
+      if (!ALLOWED_VISUALS.has(slide.visual.kind)) {
+        errors.push(`${label}.visual.kind is unsupported.`);
+      }
+      if (!Array.isArray(slide.visual.labels)) {
+        errors.push(`${label}.visual.labels must be an array.`);
+      } else if (slide.visual.labels.some((item) => typeof item !== "string")) {
+        errors.push(`${label}.visual.labels must contain only text.`);
+      }
+    }
+    for (const visualLabel of Array.isArray(slide?.visual?.labels)
+      ? slide.visual.labels
+      : []) {
+      if (textLength(visualLabel) > COPY_LIMITS.visualLabel) {
+        errors.push(
+          `${label} visual label exceeds ${COPY_LIMITS.visualLabel} characters.`
+        );
+      }
     }
   });
+  if (new Set(slideIds).size !== slideIds.length) {
+    errors.push("slide ids must be unique.");
+  }
 
   const visible = visibleStrings(deck);
   const combined = visible.join("\n");

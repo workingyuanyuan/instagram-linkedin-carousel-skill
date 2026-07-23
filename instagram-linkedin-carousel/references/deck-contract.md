@@ -60,8 +60,14 @@ Allowed `visual.kind` values:
 
 - Keep `eyebrow` short, structural, and uppercase when Latin.
 - Keep titles readable in two to four lines at 1080px width.
+- Keep titles at 60 characters or fewer and eyebrows at 48 characters or fewer.
+- Keep body text at 180 characters or fewer.
 - Keep `items` to six or fewer.
+- Keep every item at 80 characters or fewer.
 - Keep each process or visual label concise enough to read inside a diagram.
+- Keep every visual label at 32 characters or fewer.
+- Make `highlight` an exact substring of `title`.
+- Keep captions within 2,200 characters for Instagram and 3,000 for LinkedIn.
 - Do not include image paths, screenshots, attachments, photos, URLs, or HTML.
 - Do not include a CTA slide type.
 

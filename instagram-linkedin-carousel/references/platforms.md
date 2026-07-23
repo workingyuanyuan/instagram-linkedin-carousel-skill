@@ -5,12 +5,14 @@ Use this reference after the target platform is known. Keep the visual system id
 ## Shared rules
 
 - Transform the supplied long-form text rather than chopping paragraphs into pages.
+- Preserve the source text’s dominant language unless the user requests translation.
 - Preserve one primary idea per slide.
 - Keep every fact, number, quote, experience, and causal claim traceable to the source text.
 - Do not generate CTA, engagement bait, follow language, profile directions, newsletter pitches, hashtags, emoji, or slogan-like endings.
 - End with a concrete synthesis, implication, boundary, or decision rule.
 - Write the companion caption/post as an independent introduction, not a copy of slide 1.
 - Use only `cover`, `editorial`, `list`, `process`, and `conclusion`.
+- Keep proposed copy within the renderability limits in `deck-contract.md`; analytical depth belongs across pages, not in tiny type.
 
 ## Instagram
 

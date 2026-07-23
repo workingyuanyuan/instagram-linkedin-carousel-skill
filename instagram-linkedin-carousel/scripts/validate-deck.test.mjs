@@ -92,3 +92,37 @@ test("enforces platform slide-count limits", () => {
     validateDeck(deck).some((error) => error.includes("Instagram supports 4–10"))
   );
 });
+
+test("rejects copy that cannot fit the fixed slide system", () => {
+  const deck = structuredClone(validDeck);
+  deck.slides[0].title = "T".repeat(61);
+  deck.slides[1].body = "B".repeat(181);
+  deck.slides[2].items[0] = "I".repeat(81);
+  deck.slides[2].visual.labels[0] = "L".repeat(33);
+  deck.slides[3].highlight = "not in title";
+
+  const errors = validateDeck(deck);
+
+  assert.ok(errors.some((error) => error.includes("title exceeds")));
+  assert.ok(errors.some((error) => error.includes("body exceeds")));
+  assert.ok(errors.some((error) => error.includes("item exceeds")));
+  assert.ok(errors.some((error) => error.includes("visual label exceeds")));
+  assert.ok(errors.some((error) => error.includes("highlight must appear")));
+});
+
+test("rejects malformed slide data before it reaches the renderer", () => {
+  const deck = structuredClone(validDeck);
+  deck.slides[0].id = "";
+  deck.slides[1].id = deck.slides[2].id;
+  deck.slides[1].body = 42;
+  deck.slides[2].items[0] = null;
+  deck.slides[2].visual.labels = "ASSESS";
+
+  const errors = validateDeck(deck);
+
+  assert.ok(errors.some((error) => error.includes("id is required")));
+  assert.ok(errors.some((error) => error.includes("ids must be unique")));
+  assert.ok(errors.some((error) => error.includes("body must be text")));
+  assert.ok(errors.some((error) => error.includes("items must contain only text")));
+  assert.ok(errors.some((error) => error.includes("visual.labels must be an array")));
+});
