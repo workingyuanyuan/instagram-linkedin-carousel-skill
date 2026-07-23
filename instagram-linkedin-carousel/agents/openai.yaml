@@ -1,0 +1,4 @@
+interface:
+  display_name: "Instagram-LinkedIn Carousel"
+  short_description: "Turn long-form text into platform-ready carousels"
+  default_prompt: "Use $instagram-linkedin-carousel to transform my long-form text into an approved Instagram or LinkedIn carousel."
