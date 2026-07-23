@@ -1,0 +1,69 @@
+import { toPng } from "html-to-image";
+import { jsPDF } from "jspdf";
+import type { Slide } from "./types";
+
+const WIDTH = 1080;
+const HEIGHT = 1350;
+
+function capture(slide: HTMLElement) {
+  return toPng(slide, {
+    width: WIDTH,
+    height: HEIGHT,
+    pixelRatio: 1,
+    cacheBust: true,
+    backgroundColor: "#171814",
+    style: {
+      width: `${WIDTH}px`,
+      height: `${HEIGHT}px`,
+      maxWidth: "none"
+    }
+  });
+}
+
+function download(dataUrl: string, name: string) {
+  const anchor = document.createElement("a");
+  anchor.href = dataUrl;
+  anchor.download = name;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
+function fileName(slide: Slide, index: number) {
+  const number = String(index + 1).padStart(2, "0");
+  return `${number}-${slide.type}.png`;
+}
+
+export async function exportInstagram(
+  elements: HTMLElement[],
+  slides: Slide[],
+  onProgress: (message: string) => void
+) {
+  for (const [index, element] of elements.entries()) {
+    onProgress(`正在輸出 ${index + 1} / ${elements.length}`);
+    download(await capture(element), fileName(slides[index], index));
+  }
+  onProgress(`已輸出 ${elements.length} 張 1080 × 1350 PNG`);
+}
+
+export async function exportLinkedIn(
+  elements: HTMLElement[],
+  onProgress: (message: string) => void
+) {
+  const document = new jsPDF({
+    orientation: "portrait",
+    unit: "px",
+    format: [WIDTH, HEIGHT],
+    compress: true,
+    hotfixes: ["px_scaling"]
+  });
+
+  for (const [index, element] of elements.entries()) {
+    onProgress(`正在建立 PDF ${index + 1} / ${elements.length}`);
+    if (index > 0) document.addPage([WIDTH, HEIGHT], "portrait");
+    document.addImage(await capture(element), "PNG", 0, 0, WIDTH, HEIGHT);
+  }
+
+  document.save("linkedin-carousel.pdf");
+  onProgress(`已輸出 ${elements.length} 頁 LinkedIn PDF`);
+}
