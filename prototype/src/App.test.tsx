@@ -48,4 +48,15 @@ describe("visual prototype controls", () => {
       screen.getByRole("img", { name: "推理資源分配圖" })
     ).toBeInTheDocument();
   });
+
+  it("uses an upper copy zone and lower visual zone without a size footer", () => {
+    render(<App />);
+
+    for (const slide of screen.getAllByRole("article")) {
+      expect(slide.querySelector('[data-zone="copy"]')).toBeInTheDocument();
+      expect(slide.querySelector('[data-zone="visual"]')).toBeInTheDocument();
+    }
+
+    expect(screen.queryByText("1080 × 1350")).not.toBeInTheDocument();
+  });
 });

@@ -33,7 +33,6 @@ function SlideChrome({ slide }: { slide: VisualSampleSlide }) {
       </header>
       <footer className="slide-chrome slide-chrome--bottom">
         <span>AGENT ROUTING / VISUAL STUDY</span>
-        <span>1080 × 1350</span>
       </footer>
       <div className="route-spine" aria-hidden="true">
         <i />
@@ -57,7 +56,7 @@ export function SlideSpecimen({ slide }: { slide: VisualSampleSlide }) {
       <section className="slide-content">
         {slide.type === "cover" && (
           <>
-            <div className="cover-copy">
+            <div className="cover-copy" data-zone="copy">
               <p className="section-label">FIELD MANUAL / NO. 01</p>
               <h2
                 id={`slide-title-${slide.id}`}
@@ -71,43 +70,51 @@ export function SlideSpecimen({ slide }: { slide: VisualSampleSlide }) {
               </h2>
               <p className="slide-deck">{slide.body}</p>
             </div>
-            <SwitchboardFigure />
+            <div className="cover-visual" data-zone="visual">
+              <SwitchboardFigure />
+            </div>
           </>
         )}
 
         {slide.type === "editorial" && (
           <>
-            <p className="section-label">MODEL EVALUATION / LEDGER</p>
-            <h2 id={`slide-title-${slide.id}`}>
-              <HighlightedTitle title={slide.title} highlight={slide.highlight} />
-            </h2>
-            <ol className="metric-ledger">
-              {slide.items?.map((item, index) => {
-                const [english, chinese] = item.split("｜");
-                return (
-                  <li key={item}>
-                    <span className="metric-number">0{index + 1}</span>
-                    <span className="metric-name">{english}</span>
-                    <span className="metric-description">{chinese}</span>
-                    <span className="metric-scale" aria-hidden="true">
-                      <i /><i /><i /><i /><i />
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+            <div className="editorial-copy" data-zone="copy">
+              <p className="section-label">MODEL EVALUATION / LEDGER</p>
+              <h2 id={`slide-title-${slide.id}`}>
+                <HighlightedTitle title={slide.title} highlight={slide.highlight} />
+              </h2>
+            </div>
+            <div className="editorial-visual" data-zone="visual">
+              <ol className="metric-ledger">
+                {slide.items?.map((item, index) => {
+                  const [english, chinese] = item.split("｜");
+                  return (
+                    <li key={item}>
+                      <span className="metric-number">0{index + 1}</span>
+                      <span className="metric-name">{english}</span>
+                      <span className="metric-description">{chinese}</span>
+                      <span className="metric-scale" aria-hidden="true">
+                        <i /><i /><i /><i /><i />
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           </>
         )}
 
         {slide.type === "process" && (
           <>
-            <div className="process-heading">
+            <div className="process-heading" data-zone="copy">
               <p className="section-label">OPERATION / AGENTS.MD</p>
               <h2 id={`slide-title-${slide.id}`}>
                 <HighlightedTitle title={slide.title} highlight={slide.highlight} />
               </h2>
             </div>
-            <ProcessFigure />
+            <div className="process-visual" data-zone="visual">
+              <ProcessFigure />
+            </div>
             <ol className="sr-only">
               {slide.items?.map((item) => <li key={item}>{item}</li>)}
             </ol>
@@ -116,7 +123,7 @@ export function SlideSpecimen({ slide }: { slide: VisualSampleSlide }) {
 
         {slide.type === "list" && (
           <>
-            <div className="list-heading">
+            <div className="list-heading" data-zone="copy">
               <p className="section-label">BOUNDARY / RETAINED SCOPE</p>
               <h2 id={`slide-title-${slide.id}`}>
                 <HighlightedTitle title={slide.title} highlight={slide.highlight} />
@@ -125,25 +132,31 @@ export function SlideSpecimen({ slide }: { slide: VisualSampleSlide }) {
                 委派的前提，是分工收益高於協作成本。
               </p>
             </div>
-            <ol className="scope-list">
-              {slide.items?.map((item, index) => (
-                <li key={item}>
-                  <span>0{index + 1}</span>
-                  <strong>{item}</strong>
-                </li>
-              ))}
-            </ol>
+            <div className="list-visual" data-zone="visual">
+              <ol className="scope-list">
+                {slide.items?.map((item, index) => (
+                  <li key={item}>
+                    <span>0{index + 1}</span>
+                    <strong>{item}</strong>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </>
         )}
 
         {slide.type === "conclusion" && (
           <>
-            <p className="section-label">RESOURCE ALLOCATION / FINAL NOTE</p>
-            <h2 id={`slide-title-${slide.id}`}>
-              <HighlightedTitle title={slide.title} highlight={slide.highlight} />
-            </h2>
-            <AllocationFigure />
-            <p className="conclusion-note">{slide.body}</p>
+            <div className="conclusion-copy" data-zone="copy">
+              <p className="section-label">RESOURCE ALLOCATION / FINAL NOTE</p>
+              <h2 id={`slide-title-${slide.id}`}>
+                <HighlightedTitle title={slide.title} highlight={slide.highlight} />
+              </h2>
+            </div>
+            <div className="conclusion-visual" data-zone="visual">
+              <AllocationFigure />
+              <p className="conclusion-note">{slide.body}</p>
+            </div>
           </>
         )}
       </section>
