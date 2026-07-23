@@ -1,0 +1,145 @@
+import type { VisualSampleSlide } from "../lib/design-system";
+import {
+  AllocationFigure,
+  ProcessFigure,
+  SwitchboardFigure
+} from "./RoutingFigures";
+
+function HighlightedTitle({
+  title,
+  highlight
+}: Pick<VisualSampleSlide, "title" | "highlight">) {
+  const [before, after] = title.split(highlight);
+
+  if (after === undefined) {
+    return <>{title}</>;
+  }
+
+  return (
+    <>
+      {before}
+      <mark>{highlight}</mark>
+      {after}
+    </>
+  );
+}
+
+function SlideChrome({ slide }: { slide: VisualSampleSlide }) {
+  return (
+    <>
+      <header className="slide-chrome slide-chrome--top">
+        <span>{slide.eyebrow}</span>
+        <span>{slide.id} / 05</span>
+      </header>
+      <footer className="slide-chrome slide-chrome--bottom">
+        <span>AGENT ROUTING / VISUAL STUDY</span>
+        <span>1080 × 1350</span>
+      </footer>
+      <div className="route-spine" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+    </>
+  );
+}
+
+export function SlideSpecimen({ slide }: { slide: VisualSampleSlide }) {
+  return (
+    <article
+      className={`slide slide--${slide.type}`}
+      data-type={slide.type}
+      aria-labelledby={`slide-title-${slide.id}`}
+    >
+      <SlideChrome slide={slide} />
+      <div className="slide-grain" aria-hidden="true" />
+
+      <section className="slide-content">
+        {slide.type === "cover" && (
+          <>
+            <div className="cover-copy">
+              <p className="section-label">FIELD MANUAL / NO. 01</p>
+              <h2 id={`slide-title-${slide.id}`}>
+                <HighlightedTitle title={slide.title} highlight={slide.highlight} />
+              </h2>
+              <p className="slide-deck">{slide.body}</p>
+            </div>
+            <SwitchboardFigure />
+          </>
+        )}
+
+        {slide.type === "editorial" && (
+          <>
+            <p className="section-label">MODEL EVALUATION / LEDGER</p>
+            <h2 id={`slide-title-${slide.id}`}>
+              <HighlightedTitle title={slide.title} highlight={slide.highlight} />
+            </h2>
+            <ol className="metric-ledger">
+              {slide.items?.map((item, index) => {
+                const [english, chinese] = item.split("｜");
+                return (
+                  <li key={item}>
+                    <span className="metric-number">0{index + 1}</span>
+                    <span className="metric-name">{english}</span>
+                    <span className="metric-description">{chinese}</span>
+                    <span className="metric-scale" aria-hidden="true">
+                      <i /><i /><i /><i /><i />
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        )}
+
+        {slide.type === "process" && (
+          <>
+            <div className="process-heading">
+              <p className="section-label">OPERATION / AGENTS.MD</p>
+              <h2 id={`slide-title-${slide.id}`}>
+                <HighlightedTitle title={slide.title} highlight={slide.highlight} />
+              </h2>
+            </div>
+            <ProcessFigure />
+            <ol className="sr-only">
+              {slide.items?.map((item) => <li key={item}>{item}</li>)}
+            </ol>
+          </>
+        )}
+
+        {slide.type === "list" && (
+          <>
+            <div className="list-heading">
+              <p className="section-label">BOUNDARY / RETAINED SCOPE</p>
+              <h2 id={`slide-title-${slide.id}`}>
+                <HighlightedTitle title={slide.title} highlight={slide.highlight} />
+              </h2>
+              <p className="margin-note">
+                委派的前提，是分工收益高於協作成本。
+              </p>
+            </div>
+            <ol className="scope-list">
+              {slide.items?.map((item, index) => (
+                <li key={item}>
+                  <span>0{index + 1}</span>
+                  <strong>{item}</strong>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+
+        {slide.type === "conclusion" && (
+          <>
+            <p className="section-label">RESOURCE ALLOCATION / FINAL NOTE</p>
+            <h2 id={`slide-title-${slide.id}`}>
+              <HighlightedTitle title={slide.title} highlight={slide.highlight} />
+            </h2>
+            <AllocationFigure />
+            <p className="conclusion-note">{slide.body}</p>
+          </>
+        )}
+      </section>
+    </article>
+  );
+}

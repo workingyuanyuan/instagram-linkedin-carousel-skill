@@ -34,4 +34,18 @@ describe("visual prototype controls", () => {
     });
     expect(screen.queryByRole("button", { name: /off/i })).not.toBeInTheDocument();
   });
+
+  it("gives each explanatory routing diagram an accessible name", () => {
+    render(<App />);
+
+    expect(
+      screen.getByRole("img", { name: "多模型路由切換盤" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "AGENTS.md 路由流程" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "推理資源分配圖" })
+    ).toBeInTheDocument();
+  });
 });

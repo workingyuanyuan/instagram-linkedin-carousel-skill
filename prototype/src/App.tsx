@@ -1,4 +1,5 @@
 import { type CSSProperties, useState } from "react";
+import { SlideSpecimen } from "./components/SlideSpecimen";
 import {
   GRAIN_OPACITY,
   VISUAL_SAMPLE_SLIDES,
@@ -73,22 +74,7 @@ export function App() {
         aria-label="五頁 Instagram carousel 視覺樣本"
       >
         {VISUAL_SAMPLE_SLIDES.map((slide) => (
-          <article
-            className={`slide slide--${slide.type}`}
-            data-type={slide.type}
-            key={slide.id}
-          >
-            <p>{slide.eyebrow}</p>
-            <h2>{slide.title}</h2>
-            {slide.body && <p>{slide.body}</p>}
-            {slide.items && (
-              <ul>
-                {slide.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            )}
-          </article>
+          <SlideSpecimen key={slide.id} slide={slide} />
         ))}
       </section>
     </main>
