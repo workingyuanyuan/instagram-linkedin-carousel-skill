@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -78,6 +78,8 @@ test("creates an isolated renderer working copy with approved deck data", async 
 
     assert.deepEqual(copiedDeck, deck);
     assert.equal(packageJson.scripts.dev, "vite");
+    await assert.rejects(access(path.join(outputPath, "node_modules")));
+    await assert.rejects(access(path.join(outputPath, "dist")));
   } finally {
     await rm(root, { recursive: true, force: true });
   }

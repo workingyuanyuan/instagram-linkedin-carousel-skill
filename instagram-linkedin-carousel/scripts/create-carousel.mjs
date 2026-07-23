@@ -13,6 +13,13 @@ import { validateDeck } from "./validate-deck.mjs";
 const RENDERER_PATH = fileURLToPath(
   new URL("../assets/renderer/", import.meta.url)
 );
+const BUILD_ONLY_DIRECTORIES = new Set(["dist", "node_modules"]);
+
+function rendererSourceFilter(source) {
+  const relative = path.relative(RENDERER_PATH, source);
+  const [topLevel] = relative.split(path.sep);
+  return !BUILD_ONLY_DIRECTORIES.has(topLevel);
+}
 
 async function ensureSafeOutput(outputPath) {
   try {
@@ -41,7 +48,10 @@ export async function createCarousel({ deckPath, outputPath }) {
   }
 
   await ensureSafeOutput(resolvedOutput);
-  await cp(RENDERER_PATH, resolvedOutput, { recursive: true });
+  await cp(RENDERER_PATH, resolvedOutput, {
+    recursive: true,
+    filter: rendererSourceFilter
+  });
   await mkdir(path.join(resolvedOutput, "public"), { recursive: true });
   await writeFile(
     path.join(resolvedOutput, "public", "deck.json"),
