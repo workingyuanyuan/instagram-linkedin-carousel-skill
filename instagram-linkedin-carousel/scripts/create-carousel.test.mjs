@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { createCarousel } from "./create-carousel.mjs";
+
+const deck = {
+  platform: "linkedin",
+  sourceText: "A routing system has four stages: assess, select, execute, and verify.",
+  caption: "A routing system becomes useful when its decision path stays visible.",
+  surface: "paper",
+  grain: "heavy",
+  slides: [
+    {
+      id: "01",
+      type: "cover",
+      eyebrow: "ROUTING / FIELD NOTE",
+      title: "Keep the decision path visible",
+      highlight: "decision path",
+      body: "Assess, select, execute, and verify.",
+      visual: {
+        kind: "switchboard",
+        labels: ["ASSESS", "SELECT", "EXECUTE", "VERIFY"]
+      }
+    },
+    {
+      id: "02",
+      type: "editorial",
+      eyebrow: "PRINCIPLE / VISIBILITY",
+      title: "Routing is a system",
+      highlight: "system",
+      body: "The value comes from a visible decision path.",
+      items: ["Assess", "Select", "Execute"]
+    },
+    {
+      id: "03",
+      type: "process",
+      eyebrow: "PROCESS / FOUR STAGES",
+      title: "Move through each stage",
+      highlight: "each stage",
+      items: ["Assess", "Select", "Execute", "Verify"],
+      visual: {
+        kind: "process",
+        labels: ["ASSESS", "SELECT", "EXECUTE", "VERIFY"]
+      }
+    },
+    {
+      id: "04",
+      type: "conclusion",
+      eyebrow: "FINAL NOTE",
+      title: "Visibility makes routing inspectable",
+      highlight: "Visibility",
+      body: "Keep each decision visible from assessment through verification.",
+      visual: {
+        kind: "rails",
+        labels: ["ASSESS / SELECT", "EXECUTE / VERIFY"]
+      }
+    }
+  ]
+};
+
+test("creates an isolated renderer working copy with approved deck data", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "carousel-skill-test-"));
+  const deckPath = path.join(root, "deck.json");
+  const outputPath = path.join(root, "working-copy");
+
+  try {
+    await writeFile(deckPath, JSON.stringify(deck), "utf8");
+    await createCarousel({ deckPath, outputPath });
+
+    const copiedDeck = JSON.parse(
+      await readFile(path.join(outputPath, "public", "deck.json"), "utf8")
+    );
+    const packageJson = JSON.parse(
+      await readFile(path.join(outputPath, "package.json"), "utf8")
+    );
+
+    assert.deepEqual(copiedDeck, deck);
+    assert.equal(packageJson.scripts.dev, "vite");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("refuses to scaffold an invalid deck", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "carousel-skill-test-"));
+  const deckPath = path.join(root, "deck.json");
+  const outputPath = path.join(root, "working-copy");
+
+  try {
+    await writeFile(
+      deckPath,
+      JSON.stringify({ ...deck, grain: "off" }),
+      "utf8"
+    );
+
+    await assert.rejects(
+      createCarousel({ deckPath, outputPath }),
+      /grain must be subtle/
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

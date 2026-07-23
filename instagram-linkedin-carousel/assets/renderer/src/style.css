@@ -1,0 +1,21 @@
+:root {
+  font-family: Georgia, "Noto Serif TC", serif;
+  color: #eee4d5;
+  background: #10110f;
+}
+
+body {
+  margin: 0;
+}
+
+#app {
+  width: min(100% - 2rem, 72rem);
+  margin: 0 auto;
+  padding: 3rem 0;
+}
+
+article {
+  margin: 2rem 0;
+  padding: 3rem;
+  border: 1px solid rgb(238 228 213 / 32%);
+}
