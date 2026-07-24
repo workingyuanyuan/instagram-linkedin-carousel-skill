@@ -95,10 +95,10 @@ test("enforces platform slide-count limits", () => {
 
 test("rejects copy that cannot fit the fixed slide system", () => {
   const deck = structuredClone(validDeck);
-  deck.slides[0].title = "T".repeat(61);
-  deck.slides[1].body = "B".repeat(181);
-  deck.slides[2].items[0] = "I".repeat(81);
-  deck.slides[2].visual.labels[0] = "L".repeat(33);
+  deck.slides[0].title = "標".repeat(37);
+  deck.slides[1].body = "文".repeat(91);
+  deck.slides[2].items[0] = "項".repeat(33);
+  deck.slides[2].visual.labels[0] = "籤".repeat(25);
   deck.slides[3].highlight = "not in title";
 
   const errors = validateDeck(deck);
@@ -142,6 +142,80 @@ test("requires process copy and route labels to remain one-to-one", () => {
   assert.ok(
     validateDeck(mismatchedLabels).some((error) =>
       error.includes("one visual label for each visible item")
+    )
+  );
+});
+
+test("rejects slide fields that a page type would silently discard", () => {
+  const coverItems = structuredClone(validDeck);
+  coverItems.slides[0].items = ["Invisible cover item"];
+
+  const ambiguousEditorial = structuredClone(validDeck);
+  ambiguousEditorial.slides[1].visual = {
+    kind: "rails",
+    labels: ["COST", "QUALITY"]
+  };
+
+  const emptyList = structuredClone(validDeck);
+  emptyList.slides[1].type = "list";
+  delete emptyList.slides[1].items;
+
+  const conclusionItems = structuredClone(validDeck);
+  conclusionItems.slides[3].items = ["Invisible conclusion item"];
+
+  assert.ok(
+    validateDeck(coverItems).some((error) =>
+      error.includes("cover slide cannot contain items")
+    )
+  );
+  assert.ok(
+    validateDeck(ambiguousEditorial).some((error) =>
+      error.includes("editorial must use either visual or items")
+    )
+  );
+  assert.ok(
+    validateDeck(emptyList).some((error) =>
+      error.includes("list slide requires 2–6 visible items")
+    )
+  );
+  assert.ok(
+    validateDeck(conclusionItems).some((error) =>
+      error.includes("conclusion slide cannot contain items")
+    )
+  );
+});
+
+test("requires every page type to provide a renderable lower-field contract", () => {
+  const wrongCover = structuredClone(validDeck);
+  wrongCover.slides[0].visual.kind = "rails";
+
+  const wrongConclusion = structuredClone(validDeck);
+  wrongConclusion.slides[3].visual.kind = "switchboard";
+
+  const emptyLabels = structuredClone(validDeck);
+  emptyLabels.slides[0].visual.labels = [];
+
+  const oversizedRails = structuredClone(validDeck);
+  oversizedRails.slides[3].visual.labels.push("EXTRA", "TOO MANY");
+
+  assert.ok(
+    validateDeck(wrongCover).some((error) =>
+      error.includes("cover slide requires a switchboard visual")
+    )
+  );
+  assert.ok(
+    validateDeck(wrongConclusion).some((error) =>
+      error.includes("conclusion slide requires a rails visual")
+    )
+  );
+  assert.ok(
+    validateDeck(emptyLabels).some((error) =>
+      error.includes("switchboard visual requires 1–4 labels")
+    )
+  );
+  assert.ok(
+    validateDeck(oversizedRails).some((error) =>
+      error.includes("rails visual requires 2–4 labels")
     )
   );
 });

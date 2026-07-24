@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const skillRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  ".."
+);
+
+async function source(file) {
+  return readFile(
+    path.join(skillRoot, "assets", "renderer", "src", file),
+    "utf8"
+  );
+}
+
+test("reading copy has an explicit bundled serif contract", async () => {
+  const layouts = await source("visual-layouts.css");
+
+  assert.match(
+    layouts,
+    /\.slide-body[\s\S]*?font-family:\s*var\(--font-editorial\)/
+  );
+  assert.match(
+    layouts,
+    /\.metric-ledger strong[\s\S]*?font-family:\s*var\(--font-editorial\)/
+  );
+  assert.match(
+    layouts,
+    /\.scope-list strong[\s\S]*?font-family:\s*var\(--font-editorial\)/
+  );
+  assert.match(
+    layouts,
+    /\.process-list strong[\s\S]*?font-family:\s*var\(--font-editorial\)/
+  );
+});
+
+test("both PNG and PDF export actions are always rendered", async () => {
+  const main = await source("main.ts");
+
+  assert.match(main, /data-export="png"[^>]*>匯出 PNG</);
+  assert.match(main, /data-export="pdf"[^>]*>匯出 PDF</);
+  assert.doesNotMatch(main, /const exportLabel\s*=/);
+  assert.match(main, /button\.dataset\.export === "pdf"/);
+});
+
+test("rendered item text is asserted for every item-bearing slide", async () => {
+  const main = await source("main.ts");
+
+  assert.match(main, /slide\.items\?\.forEach/);
+  assert.match(main, /must render item \$\{itemIndex \+ 1\}/);
+});

@@ -71,24 +71,31 @@ Allowed `visual.kind` values:
 - `process`: a routed sequence with two to six labels
 - `rails`: two to four labeled horizontal decision or synthesis rails
 
-Editorial slides must provide either `visual` for a drawn diagram or non-empty `items` for a structured ledger. List slides use non-empty `items` as their lower visual field.
+The page-type contract is closed: no field may be accepted and then omitted from the rendered raster.
 
-`process` slides require 2–6 visible `items`, `visual.kind: "process"`, and exactly one concise visual label per item. The renderer displays both the label and the approved item text.
+- `cover`: use a `switchboard` visual; do not provide `items`.
+- `editorial`: provide either `visual` for a drawn diagram or non-empty `items` for a structured ledger, never both.
+- `list`: provide 2–6 visible `items`; do not provide `visual`.
+- `process`: provide 2–6 visible `items`, `visual.kind: "process"`, and exactly one concise visual label per item. The renderer displays both the label and approved item text.
+- `conclusion`: use a `rails` synthesis visual; do not provide `items`.
 
 ## Content limits
 
 - Keep `eyebrow` short, structural, and uppercase when Latin.
 - Keep titles readable in two to four lines at 1080px width.
-- Keep titles at 60 characters or fewer and eyebrows at 48 characters or fewer.
-- Keep body text at 180 characters or fewer.
+- Prefer 12–24 CJK characters for titles; hard limit: 36 CJK-equivalent characters.
+- Prefer 35–70 CJK characters for body copy; hard limit: 90 CJK-equivalent characters.
+- Keep eyebrows at 32 CJK-equivalent characters or fewer.
 - Keep `items` to six or fewer.
-- Keep every item at 80 characters or fewer.
+- Prefer 6–18 CJK characters per item; hard limit: 32 CJK-equivalent characters.
 - Keep each process or visual label concise enough to read inside a diagram.
-- Keep every visual label at 32 characters or fewer.
+- Keep every visual label at 24 CJK-equivalent characters or fewer.
 - Make `highlight` an exact substring of `title`.
 - Keep captions within 2,200 characters for Instagram and 3,000 for LinkedIn.
 - Do not include image paths, screenshots, attachments, photos, URLs, or HTML.
 - Do not include a CTA slide type.
+
+The validator counts CJK and full-width glyphs as two display units and Latin glyphs as one. The hard limits above therefore equal 72 title units, 180 body units, 64 item units, 64 eyebrow units, and 48 visual-label units.
 
 ## Validation
 

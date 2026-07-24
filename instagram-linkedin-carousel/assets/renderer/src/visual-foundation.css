@@ -1,4 +1,6 @@
 :root {
+  --font-editorial: "Noto Serif TC Variable", "Noto Serif TC", "PMingLiU", serif;
+  --font-technical: "IBM Plex Mono", "Cascadia Mono", "Noto Sans TC Variable", "Noto Sans TC", monospace;
   --accent-primary: #a95d35;
   --accent-secondary: #b55829;
   --accent-hover: #db6f39;
@@ -124,7 +126,7 @@
 .slide h2 {
   margin: 0;
   color: var(--slide-text);
-  font-family: "Noto Serif TC Variable", "Noto Serif TC", "PMingLiU", serif;
+  font-family: var(--font-editorial);
   font-weight: 650;
   letter-spacing: -0.045em;
   line-height: 1.16;
@@ -143,7 +145,7 @@
 .figure-index,
 .metric-name,
 .metric-number {
-  font-family: "IBM Plex Mono", "Cascadia Mono", "Noto Sans TC Variable", "Noto Sans TC", monospace;
+  font-family: var(--font-technical);
 }
 
 .slide-chrome {

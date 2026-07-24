@@ -125,10 +125,15 @@ button {
 
 .export-button {
   min-width: 9rem;
-  margin-left: auto;
   padding: 0 1.25rem;
   border-color: var(--orange);
   font-weight: 900;
+}
+
+.export-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-left: auto;
 }
 
 .export-button:hover,
@@ -239,8 +244,13 @@ button {
     flex-wrap: wrap;
   }
 
-  .export-button {
+  .export-actions {
+    width: 100%;
     margin-left: 0;
+  }
+
+  .export-button {
+    flex: 1;
   }
 
   .export-status {

@@ -18,12 +18,23 @@ const EMOJI = /\p{Extended_Pictographic}/u;
 const CTA =
   /\b(follow|subscribe)\b|comment below|share this|save this|link in bio|visit (?:my|the) profile|dm me|let me know|click the link|歡迎.*(?:分享|追蹤|關注|留言)|請(?:追蹤|關注|留言|分享|收藏|訂閱)|記得(?:追蹤|關注|留言|分享|收藏|訂閱)|連結.*(?:首頁|主頁|個人檔案)|到.*個人(?:首頁|主頁|檔案)|私訊我/iu;
 const COPY_LIMITS = {
-  title: 60,
+  title: 72,
   body: 180,
-  item: 80,
-  visualLabel: 32,
-  eyebrow: 48
+  item: 64,
+  visualLabel: 48,
+  eyebrow: 64
 };
+const CJK_OR_FULL_WIDTH =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\uFF01-\uFF60\uFFE0-\uFFE6]/u;
+
+function displayUnits(value) {
+  if (typeof value !== "string") return 0;
+  return [...value].reduce(
+    (total, character) =>
+      total + (CJK_OR_FULL_WIDTH.test(character) ? 2 : 1),
+    0
+  );
+}
 
 function textLength(value) {
   return typeof value === "string" ? [...value].length : 0;
@@ -116,18 +127,18 @@ export function validateDeck(deck) {
     }
     if (typeof slide?.title !== "string" || !slide.title.trim()) {
       errors.push(`${label}.title is required.`);
-    } else if (textLength(slide.title) > COPY_LIMITS.title) {
-      errors.push(`${label}.title exceeds ${COPY_LIMITS.title} characters.`);
+    } else if (displayUnits(slide.title) > COPY_LIMITS.title) {
+      errors.push(`${label}.title exceeds ${COPY_LIMITS.title} display units.`);
     }
     if (typeof slide?.eyebrow !== "string" || !slide.eyebrow.trim()) {
       errors.push(`${label}.eyebrow is required.`);
-    } else if (textLength(slide.eyebrow) > COPY_LIMITS.eyebrow) {
-      errors.push(`${label}.eyebrow exceeds ${COPY_LIMITS.eyebrow} characters.`);
+    } else if (displayUnits(slide.eyebrow) > COPY_LIMITS.eyebrow) {
+      errors.push(`${label}.eyebrow exceeds ${COPY_LIMITS.eyebrow} display units.`);
     }
     if (slide?.body !== undefined && typeof slide.body !== "string") {
       errors.push(`${label}.body must be text.`);
-    } else if (textLength(slide?.body) > COPY_LIMITS.body) {
-      errors.push(`${label}.body exceeds ${COPY_LIMITS.body} characters.`);
+    } else if (displayUnits(slide?.body) > COPY_LIMITS.body) {
+      errors.push(`${label}.body exceeds ${COPY_LIMITS.body} display units.`);
     }
     if (slide?.highlight !== undefined && typeof slide.highlight !== "string") {
       errors.push(`${label}.highlight must be text.`);
@@ -147,8 +158,8 @@ export function validateDeck(deck) {
       errors.push(`${label}.items must contain only text.`);
     }
     for (const item of Array.isArray(slide?.items) ? slide.items : []) {
-      if (textLength(item) > COPY_LIMITS.item) {
-        errors.push(`${label} item exceeds ${COPY_LIMITS.item} characters.`);
+      if (displayUnits(item) > COPY_LIMITS.item) {
+        errors.push(`${label} item exceeds ${COPY_LIMITS.item} display units.`);
       }
     }
     if (
@@ -164,19 +175,56 @@ export function validateDeck(deck) {
         errors.push(`${label}.visual.labels must be an array.`);
       } else if (slide.visual.labels.some((item) => typeof item !== "string")) {
         errors.push(`${label}.visual.labels must contain only text.`);
+      } else {
+        const visualLabelCount = slide.visual.labels.length;
+        if (
+          slide.visual.kind === "switchboard" &&
+          (visualLabelCount < 1 || visualLabelCount > 4)
+        ) {
+          errors.push(`${label} switchboard visual requires 1–4 labels.`);
+        }
+        if (
+          slide.visual.kind === "rails" &&
+          (visualLabelCount < 2 || visualLabelCount > 4)
+        ) {
+          errors.push(`${label} rails visual requires 2–4 labels.`);
+        }
       }
     }
     for (const visualLabel of Array.isArray(slide?.visual?.labels)
       ? slide.visual.labels
       : []) {
-      if (textLength(visualLabel) > COPY_LIMITS.visualLabel) {
+      if (displayUnits(visualLabel) > COPY_LIMITS.visualLabel) {
         errors.push(
-          `${label} visual label exceeds ${COPY_LIMITS.visualLabel} characters.`
+          `${label} visual label exceeds ${COPY_LIMITS.visualLabel} display units.`
         );
       }
     }
+    const itemCount = Array.isArray(slide?.items) ? slide.items.length : 0;
+    if (slide?.type === "cover") {
+      if (itemCount) {
+        errors.push(`${label} cover slide cannot contain items because its lower field renders the switchboard visual.`);
+      }
+      if (slide.visual?.kind !== "switchboard") {
+        errors.push(`${label} cover slide requires a switchboard visual.`);
+      }
+    }
+    if (
+      slide?.type === "editorial" &&
+      slide?.visual &&
+      itemCount
+    ) {
+      errors.push(`${label} editorial must use either visual or items, never both.`);
+    }
+    if (slide?.type === "list") {
+      if (itemCount < 2 || itemCount > 6) {
+        errors.push(`${label} list slide requires 2–6 visible items.`);
+      }
+      if (slide?.visual) {
+        errors.push(`${label} list slide cannot contain visual because its lower field renders items.`);
+      }
+    }
     if (slide?.type === "process") {
-      const itemCount = Array.isArray(slide.items) ? slide.items.length : 0;
       const labelCount = Array.isArray(slide.visual?.labels)
         ? slide.visual.labels.length
         : 0;
@@ -189,6 +237,14 @@ export function validateDeck(deck) {
         errors.push(
           `${label} process slide requires one visual label for each visible item.`
         );
+      }
+    }
+    if (slide?.type === "conclusion") {
+      if (itemCount) {
+        errors.push(`${label} conclusion slide cannot contain items because its lower field renders the synthesis visual.`);
+      }
+      if (slide.visual?.kind !== "rails") {
+        errors.push(`${label} conclusion slide requires a rails visual.`);
       }
     }
     if (

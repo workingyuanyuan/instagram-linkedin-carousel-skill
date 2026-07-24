@@ -1,11 +1,11 @@
 ---
 name: instagram-linkedin-carousel
-description: "Transform pure-text long-form writing directly into platform-specific Instagram carousels or LinkedIn document posts, then render approved copy with a fixed archival Reverse: 1999-inspired visual system. Use when a user asks to repurpose an article, essay, thread, transcript, or long post into Instagram 4:5 PNG slides or a LinkedIn multi-page PDF, including carousel planning, slide-by-slide copy review, code-drawn diagrams, preview, and export."
+description: "Transform pure-text long-form writing directly into platform-specific Instagram carousels or LinkedIn document posts, then render approved copy with a fixed archival Reverse: 1999-inspired visual system. Use when a user asks to repurpose an article, essay, thread, transcript, or long post into concise 4:5 carousel pages, including carousel planning, slide-by-slide copy review, code-drawn diagrams, preview, PNG export, and PDF export."
 ---
 
 # Instagram-LinkedIn Carousel
 
-Transform source text into distinct Instagram or LinkedIn carousel narratives, require explicit copy approval, then create a lightweight browser preview and the platform-correct export.
+Transform source text into distinct Instagram or LinkedIn carousel narratives, require explicit copy approval, then create a lightweight browser preview with both PNG and PDF export.
 
 ## Collect the input
 
@@ -43,9 +43,9 @@ Create a platform-specific companion caption/post and a slide sequence using onl
 - `process`
 - `conclusion`
 
-Keep one primary idea per slide. Restructure and compress the writing when useful, but preserve the author’s claims and meaning. Never invent a fact, number, quote, result, experience, proof artifact, causal claim, or screenshot.
+Keep one primary idea per slide. Apply the **Prototype Compact Copy Contract** in [references/platforms.md](references/platforms.md): extract the conflict and resolution, turn each slide title into one claim or contrast, keep the body to one mechanism sentence, and reduce items to concrete visual nouns or verbs. Preserve the author’s claims and meaning. Never invent a fact, number, quote, result, experience, proof artifact, causal claim, or screenshot.
 
-Write in the source text’s dominant language unless the user explicitly requests another language. Keep the copy renderable inside the fixed visual system: concise titles, one short supporting body, no more than six compact items, and short diagram labels. Do not knowingly present an over-dense draft for approval.
+Write in the source text’s dominant language unless the user explicitly requests another language. Default to 12–24 CJK characters for a title, 35–70 for an optional body, 6–18 per item, and 2–4 items. These are target ranges, not padding targets; omit body or items when they add no mechanism. Never exceed the hard renderer limits in [references/deck-contract.md](references/deck-contract.md), and never shrink type to rescue an over-dense draft.
 
 Do not generate:
 
@@ -116,18 +116,19 @@ Keep the preview toolbar limited to:
 
 - Dark or Paper;
 - Subtle, Standard, or Heavy grain;
-- the platform-correct export action.
+- an `Export PNG` action;
+- an `Export PDF` action.
 
-Export:
+Always show both export formats, regardless of the narrative platform selected:
 
-- Instagram as separate 1080×1350 PNG files;
-- LinkedIn as one image-based multi-page PDF with 4:5 pages.
+- PNG exports every page as a separate 1080×1350 file;
+- PDF exports the same pages as one image-based multi-page document.
 
-Use the same visual system for both platforms. Do not display `1080 × 1350` in slide chrome.
+The selected platform controls copy strategy, pacing, and page count only; it does not hide an export format. Use the same visual system for both platforms. Do not display `1080 × 1350` in slide chrome.
 
 After export, report the artifact paths and stop the temporary dev server when it is no longer needed.
 
-After QA passes, give the user the preview URL without the `qa` query. Let the user trigger the platform-correct export action in the browser. Do not trigger that formal export or copy its downloads on the user's behalf.
+After QA passes, give the user the preview URL without the `qa` query. Let the user trigger either export action in the browser. Do not trigger that formal export or copy its downloads on the user's behalf.
 
 Keep the preview and QA working files available while revisions remain possible. In the final response, remind the user that, if no changes are needed, they can instruct the agent to stop the server and delete the working copy, QA images, and related temporary files.
 

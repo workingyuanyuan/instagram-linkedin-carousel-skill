@@ -6,9 +6,8 @@ import "./workspace.css";
 import "./visual-foundation.css";
 import "./visual-layouts.css";
 import {
-  captureSlide,
-  exportInstagram,
-  exportLinkedIn
+  exportPdf,
+  exportPng
 } from "./export";
 import { renderSlide } from "./render-slide";
 import type { Deck, Grain, Surface } from "./types";
@@ -70,6 +69,33 @@ function assertRenderedVisualContract(
         );
       }
     }
+
+    const renderedItems = [
+      ...visualZone.querySelectorAll<HTMLElement>("li strong")
+    ];
+    if (slide.items && renderedItems.length !== slide.items.length) {
+      throw new Error(
+        `Slide ${slide.id} rendered ${renderedItems.length} of ${slide.items.length} items`
+      );
+    }
+    slide.items?.forEach((item, itemIndex) => {
+      const renderedItem = renderedItems[itemIndex];
+      if (renderedItem?.textContent?.trim() !== item.trim()) {
+        throw new Error(
+          `Slide ${slide.id} must render item ${itemIndex + 1} exactly once`
+        );
+      }
+      const style = getComputedStyle(renderedItem);
+      if (
+        style.display === "none" ||
+        style.visibility === "hidden" ||
+        Number(style.opacity) === 0
+      ) {
+        throw new Error(
+          `Slide ${slide.id} item ${itemIndex + 1} is not visible`
+        );
+      }
+    });
   });
 }
 
@@ -82,8 +108,6 @@ async function start() {
   let grain: Grain = deck.grain;
   const platformName =
     deck.platform === "linkedin" ? "LinkedIn Document" : "Instagram Carousel";
-  const exportLabel =
-    deck.platform === "linkedin" ? "匯出 PDF" : "匯出 PNG";
 
   app.innerHTML = `
     <header class="workspace-header">
@@ -110,7 +134,10 @@ async function start() {
           ${control("grain", "heavy", "Heavy", grain === "heavy")}
         </div>
       </fieldset>
-      <button type="button" class="export-button">${exportLabel}</button>
+      <div class="export-actions" aria-label="匯出格式">
+        <button type="button" class="export-button" data-export="png">匯出 PNG</button>
+        <button type="button" class="export-button" data-export="pdf">匯出 PDF</button>
+      </div>
       <p class="export-status" role="status" aria-live="polite">準備輸出</p>
     </aside>
     <section class="carousel-preview" data-surface="${surface}"
@@ -121,9 +148,13 @@ async function start() {
   `;
 
   const preview = app.querySelector<HTMLElement>(".carousel-preview");
-  const exportButton = app.querySelector<HTMLButtonElement>(".export-button");
+  const exportButtons = [
+    ...app.querySelectorAll<HTMLButtonElement>(".export-button")
+  ];
   const status = app.querySelector<HTMLElement>(".export-status");
-  if (!preview || !exportButton || !status) throw new Error("Incomplete workspace");
+  if (!preview || exportButtons.length !== 2 || !status) {
+    throw new Error("Incomplete workspace");
+  }
 
   function select(name: "surface" | "grain", value: string) {
     app?.querySelectorAll<HTMLButtonElement>(`[data-control="${name}"]`).forEach(
@@ -145,31 +176,33 @@ async function start() {
     });
   });
 
-  exportButton.addEventListener("click", async () => {
-    const elements = [...preview.querySelectorAll<HTMLElement>(".slide")];
-    exportButton.disabled = true;
-    try {
-      assertRenderedVisualContract(deck, elements);
-      if (deck.platform === "linkedin") {
-        await exportLinkedIn(elements, (message) => (status.textContent = message));
-      } else {
-        await exportInstagram(
-          elements,
-          deck.slides,
-          (message) => (status.textContent = message)
-        );
+  exportButtons.forEach((button) => {
+    button.addEventListener("click", async () => {
+      const elements = [...preview.querySelectorAll<HTMLElement>(".slide")];
+      exportButtons.forEach((candidate) => (candidate.disabled = true));
+      try {
+        assertRenderedVisualContract(deck, elements);
+        if (button.dataset.export === "pdf") {
+          await exportPdf(elements, (message) => (status.textContent = message));
+        } else {
+          await exportPng(
+            elements,
+            deck.slides,
+            (message) => (status.textContent = message)
+          );
+        }
+      } catch (error) {
+        status.textContent = "匯出失敗，請查看瀏覽器主控台";
+        console.error(error);
+      } finally {
+        exportButtons.forEach((candidate) => (candidate.disabled = false));
       }
-    } catch (error) {
-      status.textContent = "匯出失敗，請查看瀏覽器主控台";
-      console.error(error);
-    } finally {
-      exportButton.disabled = false;
-    }
+    });
   });
 
   const searchParams = new URL(window.location.href).searchParams;
   if (searchParams.has("qa")) {
-    exportButton.disabled = true;
+    exportButtons.forEach((button) => (button.disabled = true));
     const elements = [...preview.querySelectorAll<HTMLElement>(".slide")];
     assertRenderedVisualContract(deck, elements);
     await runVisualRegressionQa(
@@ -179,7 +212,7 @@ async function start() {
       elements,
       status
     );
-    exportButton.disabled = false;
+    exportButtons.forEach((button) => (button.disabled = false));
   }
 }
 

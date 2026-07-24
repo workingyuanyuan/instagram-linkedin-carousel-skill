@@ -14,6 +14,30 @@ Use this reference after the target platform is known. Keep the visual system id
 - Use only `cover`, `editorial`, `list`, `process`, and `conclusion`.
 - Keep proposed copy within the renderability limits in `deck-contract.md`; analytical depth belongs across pages, not in tiny type.
 
+## Prototype Compact Copy Contract
+
+Use this as the default transformation method for both platforms. “Compact” describes the copy architecture, not a user-selectable visual theme.
+
+1. **Extract the narrative spine.** Reduce the source to its central conflict, mechanism, evidence, and resolution. Remove background that does not change one of those four.
+2. **Assign one job per page.** A page may frame, claim, explain, enumerate, route, or conclude. If it needs two jobs, split it.
+3. **Write the title as the page claim.** Prefer a concrete assertion, contrast, question, or decision rule. Do not use a topic label that needs a paragraph to become meaningful.
+4. **Use one mechanism sentence at most.** Body copy explains why or how the title is true. Omit it when the lower field already carries that explanation.
+5. **Tokenize the lower field.** Rewrite items as parallel concrete nouns or verbs that can become ledger rows, list entries, or process steps. Items are not miniature paragraphs.
+6. **Resolve without promotion.** The final page states the practical implication, boundary, or allocation rule. It never asks the reader to act and never ends as a slogan.
+
+Target ranges for CJK-dominant copy:
+
+| Field | Preferred range | Purpose |
+|---|---:|---|
+| Title | 12–24 characters | One claim or contrast |
+| Body | 35–70 characters | One mechanism sentence; optional |
+| Item | 6–18 characters | One visual noun/verb phrase |
+| Items | 2–4 per page | Parallel, non-overlapping structure |
+
+For Latin-dominant copy, match the same visual density rather than the same raw character count. The validator uses display-weighted hard limits so Latin text is not penalized like full-width CJK glyphs.
+
+These ranges are not quotas. Do not add filler to reach a minimum. When a source needs more depth, add a page inside the platform limit instead of lengthening the copy or reducing type size.
+
 ## Instagram
 
 **Reader behavior:** visual-first, fast feed scanning, swipe completion driven by immediate clarity.
@@ -49,7 +73,7 @@ Use this reference after the target platform is known. Keep the visual system id
 - State the professional consequence, tradeoff, system, or decision problem.
 - Preserve more analytical detail than Instagram when it clarifies mechanism or boundary.
 - Prefer named systems, operating principles, explicit steps, and evidence already present in the source.
-- Use denser editorial and process pages, while retaining one idea per page.
+- Preserve more mechanism by adding or sequencing pages, not by exceeding the shared compact-copy hard limits.
 - Let the conclusion state what changes in practice; do not turn it into a motivational sign-off.
 
 **Post text:**

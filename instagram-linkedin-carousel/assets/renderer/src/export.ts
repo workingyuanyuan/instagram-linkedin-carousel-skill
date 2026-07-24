@@ -45,7 +45,7 @@ function fileName(slide: Slide, index: number) {
   return `${number}-${slide.type}.png`;
 }
 
-export async function exportInstagram(
+export async function exportPng(
   elements: HTMLElement[],
   slides: Slide[],
   onProgress: (message: string) => void
@@ -57,7 +57,7 @@ export async function exportInstagram(
   onProgress(`已輸出 ${elements.length} 張 1080 × 1350 PNG`);
 }
 
-export async function exportLinkedIn(
+export async function exportPdf(
   elements: HTMLElement[],
   onProgress: (message: string) => void
 ) {
@@ -82,6 +82,6 @@ export async function exportLinkedIn(
     );
   }
 
-  document.save("linkedin-carousel.pdf");
-  onProgress(`已輸出 ${elements.length} 頁 LinkedIn PDF`);
+  document.save("carousel.pdf");
+  onProgress(`已輸出 ${elements.length} 頁 PDF`);
 }
