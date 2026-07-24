@@ -1,23 +1,34 @@
 import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
+import { inlineSvgComputedStyles } from "./inline-svg-styles.js";
 import type { Slide } from "./types";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
 
-function capture(slide: HTMLElement) {
-  return toPng(slide, {
-    width: WIDTH,
-    height: HEIGHT,
-    pixelRatio: 1,
-    cacheBust: true,
-    backgroundColor: "#171814",
-    style: {
-      width: `${WIDTH}px`,
-      height: `${HEIGHT}px`,
-      maxWidth: "none"
-    }
-  });
+async function capture(slide: HTMLElement) {
+  await document.fonts?.ready;
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => resolve())
+  );
+  const restoreSvgStyles = inlineSvgComputedStyles(slide);
+
+  try {
+    return await toPng(slide, {
+      width: WIDTH,
+      height: HEIGHT,
+      pixelRatio: 1,
+      cacheBust: true,
+      backgroundColor: "#171814",
+      style: {
+        width: `${WIDTH}px`,
+        height: `${HEIGHT}px`,
+        maxWidth: "none"
+      }
+    });
+  } finally {
+    restoreSvgStyles();
+  }
 }
 
 function download(dataUrl: string, name: string) {

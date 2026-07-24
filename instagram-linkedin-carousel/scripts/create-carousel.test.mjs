@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
-import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { createCarousel } from "./create-carousel.mjs";
+import {
+  createCarousel,
+  resolveRendererPath
+} from "./create-carousel.mjs";
 
 const deck = {
   platform: "linkedin",
@@ -100,6 +110,40 @@ test("refuses to scaffold an invalid deck", async () => {
     await assert.rejects(
       createCarousel({ deckPath, outputPath }),
       /grain must be subtle/
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("finds the renderer in canonical and flattened skill asset layouts", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "carousel-layout-test-"));
+  const nestedRoot = path.join(root, "nested");
+  const flatRoot = path.join(root, "flat");
+
+  try {
+    await mkdir(path.join(nestedRoot, "assets", "renderer"), {
+      recursive: true
+    });
+    await writeFile(
+      path.join(nestedRoot, "assets", "renderer", "package.json"),
+      "{}",
+      "utf8"
+    );
+    await mkdir(path.join(flatRoot, "assets"), { recursive: true });
+    await writeFile(
+      path.join(flatRoot, "assets", "package.json"),
+      "{}",
+      "utf8"
+    );
+
+    assert.equal(
+      await resolveRendererPath(nestedRoot),
+      path.join(nestedRoot, "assets", "renderer")
+    );
+    assert.equal(
+      await resolveRendererPath(flatRoot),
+      path.join(flatRoot, "assets")
     );
   } finally {
     await rm(root, { recursive: true, force: true });

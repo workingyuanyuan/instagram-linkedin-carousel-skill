@@ -1,4 +1,5 @@
 import {
+  access,
   cp,
   mkdir,
   readFile,
@@ -10,13 +11,33 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { validateDeck } from "./validate-deck.mjs";
 
-const RENDERER_PATH = fileURLToPath(
-  new URL("../assets/renderer/", import.meta.url)
+const SKILL_ROOT = fileURLToPath(
+  new URL("../", import.meta.url)
 );
 const BUILD_ONLY_DIRECTORIES = new Set(["dist", "node_modules"]);
 
-function rendererSourceFilter(source) {
-  const relative = path.relative(RENDERER_PATH, source);
+export async function resolveRendererPath(skillRoot = SKILL_ROOT) {
+  const candidates = [
+    path.join(skillRoot, "assets", "renderer"),
+    path.join(skillRoot, "assets")
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      await access(path.join(candidate, "package.json"));
+      return candidate;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+    }
+  }
+
+  throw new Error(
+    `Renderer template not found under ${path.join(skillRoot, "assets")}`
+  );
+}
+
+function rendererSourceFilter(rendererPath, source) {
+  const relative = path.relative(rendererPath, source);
   const [topLevel] = relative.split(path.sep);
   return !BUILD_ONLY_DIRECTORIES.has(topLevel);
 }
@@ -47,10 +68,11 @@ export async function createCarousel({ deckPath, outputPath }) {
     throw new Error(errors.join("\n"));
   }
 
+  const rendererPath = await resolveRendererPath();
   await ensureSafeOutput(resolvedOutput);
-  await cp(RENDERER_PATH, resolvedOutput, {
+  await cp(rendererPath, resolvedOutput, {
     recursive: true,
-    filter: rendererSourceFilter
+    filter: (source) => rendererSourceFilter(rendererPath, source)
   });
   await mkdir(path.join(resolvedOutput, "public"), { recursive: true });
   await writeFile(

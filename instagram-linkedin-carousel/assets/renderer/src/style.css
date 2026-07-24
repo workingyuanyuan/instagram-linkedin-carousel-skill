@@ -3,14 +3,28 @@
   background: #10110f;
   font-family: "Noto Sans TC", system-ui, sans-serif;
   font-synthesis: none;
-  --ink: #171814;
+  --accent-primary: #a95d35;
+  --accent-secondary: #b55829;
+  --accent-hover: #db6f39;
+  --accent-pressed: #7c4120;
+  --frame: #171814;
+  --deep: #10110f;
+  --surface-dark: #29241e;
+  --surface-dark-secondary: #40362c;
   --paper: #e8dfcf;
-  --dark: #20211d;
-  --light-ink: #eee4d5;
-  --orange: #ef6b2e;
-  --orange-deep: #b7431f;
-  --muted-dark: #a79d8d;
-  --muted-paper: #5f5b52;
+  --paper-light: #f0e8da;
+  --paper-letter: #d8c8aa;
+  --text-on-dark: #eee4d5;
+  --text-muted-on-dark: #bba893;
+  --text-on-light: #29241e;
+  --text-muted-on-light: #6f6559;
+  --ink: var(--frame);
+  --dark: var(--deep);
+  --light-ink: var(--text-on-dark);
+  --orange: var(--accent-primary);
+  --orange-deep: var(--accent-secondary);
+  --muted-dark: var(--text-muted-on-dark);
+  --muted-paper: var(--text-muted-on-light);
 }
 
 * {
