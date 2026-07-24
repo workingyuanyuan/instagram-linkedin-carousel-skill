@@ -4,6 +4,7 @@ Read this file before creating or modifying the renderer. These rules are non-ne
 
 ## Invariants
 
+- Treat `assets/renderer/src/visual-foundation.css` and `visual-layouts.css` as the canonical visual primitives. The prototype imports these files; never reimplement their atmosphere or page layouts in a separate stylesheet.
 - Keep a persistent dark outer frame on every slide.
 - Allow only `dark` and `paper` content surfaces.
 - Treat Paper as a light content field embedded inside the dark frame, never as the global background.
@@ -83,3 +84,7 @@ The footer may contain a collection label but must not display `1080 × 1350`.
 - Keep visible focus outlines using `#db6f39`.
 - Respect `prefers-reduced-motion`.
 - Preserve structural borders in high-contrast mode.
+
+## Required visual regression
+
+Use the renderer's `?qa=1` mode after every visual change. It must validate the live DOM and the actual 1080×1350 raster for Dark and Paper, with the fixture containing `cover`, `editorial`, `list`, `process`, and `conclusion`. Missing pseudo-element backgrounds, grid fade masks, local copy masks, grain, surface separation, or raster detail are blocking failures.

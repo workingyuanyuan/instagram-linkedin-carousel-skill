@@ -15,7 +15,13 @@ test("renderer uses the authoritative visual-system color tokens", async () => {
     "utf8"
   );
   const renderer = await readFile(
-    path.join(skillRoot, "assets", "renderer", "src", "style.css"),
+    path.join(
+      skillRoot,
+      "assets",
+      "renderer",
+      "src",
+      "visual-foundation.css"
+    ),
     "utf8"
   );
   const requiredTokens = [

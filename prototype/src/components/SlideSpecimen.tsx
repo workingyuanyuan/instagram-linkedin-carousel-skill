@@ -106,7 +106,7 @@ export function SlideSpecimen({ slide }: { slide: VisualSampleSlide }) {
 
         {slide.type === "process" && (
           <>
-            <div className="process-heading" data-zone="copy">
+            <div className="process-copy" data-zone="copy">
               <p className="section-label">OPERATION / AGENTS.MD</p>
               <h2 id={`slide-title-${slide.id}`}>
                 <HighlightedTitle title={slide.title} highlight={slide.highlight} />
@@ -123,7 +123,7 @@ export function SlideSpecimen({ slide }: { slide: VisualSampleSlide }) {
 
         {slide.type === "list" && (
           <>
-            <div className="list-heading" data-zone="copy">
+            <div className="list-copy" data-zone="copy">
               <p className="section-label">BOUNDARY / RETAINED SCOPE</p>
               <h2 id={`slide-title-${slide.id}`}>
                 <HighlightedTitle title={slide.title} highlight={slide.highlight} />

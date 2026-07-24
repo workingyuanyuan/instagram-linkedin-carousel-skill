@@ -18,9 +18,15 @@ test("provides a download-free raster QA route for browser agents", async () => 
     path.join(skillRoot, "assets", "renderer", "src", "export.ts"),
     "utf8"
   );
+  const visualQa = await readFile(
+    path.join(skillRoot, "assets", "renderer", "src", "visual-qa.ts"),
+    "utf8"
+  );
 
   assert.match(main, /searchParams\.has\(["']qa["']\)/);
-  assert.match(main, /qa-raster-preview/);
+  assert.match(main, /runVisualRegressionQa/);
+  assert.match(visualQa, /qa-raster-preview/);
+  assert.match(visualQa, /QA_SURFACES = \["dark", "paper"\]/);
   assert.match(exporter, /export async function captureSlide/);
 });
 

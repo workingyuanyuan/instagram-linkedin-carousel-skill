@@ -2,7 +2,9 @@ import "@fontsource-variable/noto-serif-tc";
 import "@fontsource-variable/noto-sans-tc";
 import "@fontsource/ibm-plex-mono/600.css";
 import "@fontsource/ibm-plex-mono/700.css";
-import "./style.css";
+import "./workspace.css";
+import "./visual-foundation.css";
+import "./visual-layouts.css";
 import {
   captureSlide,
   exportInstagram,
@@ -11,6 +13,7 @@ import {
 import { renderSlide } from "./render-slide";
 import type { Deck, Grain, Surface } from "./types";
 import { GRAIN_OPACITY } from "./types";
+import { runVisualRegressionQa } from "./visual-qa";
 import { escapeHtml } from "./visuals";
 
 const app = document.querySelector<HTMLElement>("#app");
@@ -64,38 +67,6 @@ function assertRenderedVisualContract(
       }
     }
   });
-}
-
-async function renderQaRasterPreview(
-  elements: HTMLElement[],
-  status: HTMLElement
-) {
-  const qaPreview = document.createElement("section");
-  qaPreview.className = "qa-raster-preview";
-  qaPreview.setAttribute("aria-label", "Actual raster export QA");
-  qaPreview.innerHTML = `
-    <header>
-      <p class="workspace-kicker">ACTUAL RASTER OUTPUT / AGENT QA</p>
-      <h2>Export renderer verification</h2>
-    </header>
-    <div class="qa-raster-grid"></div>
-  `;
-  const grid = qaPreview.querySelector<HTMLElement>(".qa-raster-grid");
-  if (!grid) throw new Error("Unable to create QA raster grid");
-  app?.append(qaPreview);
-
-  for (const [index, element] of elements.entries()) {
-    status.textContent = `正在產生 QA 點陣圖 ${index + 1} / ${elements.length}`;
-    const image = document.createElement("img");
-    image.src = await captureSlide(element);
-    image.alt = `QA raster ${index + 1} / ${elements.length}`;
-    image.width = 1080;
-    image.height = 1350;
-    grid.append(image);
-  }
-
-  status.textContent = `QA raster ready · ${elements.length} pages`;
-  document.documentElement.dataset.qaReady = "true";
 }
 
 async function start() {
@@ -197,7 +168,10 @@ async function start() {
     exportButton.disabled = true;
     const elements = [...preview.querySelectorAll<HTMLElement>(".slide")];
     assertRenderedVisualContract(deck, elements);
-    await renderQaRasterPreview(
+    await runVisualRegressionQa(
+      app,
+      preview,
+      deck.slides,
       elements,
       status
     );

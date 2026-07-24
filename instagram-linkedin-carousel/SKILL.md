@@ -94,9 +94,9 @@ Require Node.js 20+, npm, and a Chromium-compatible browser on Windows, macOS, o
 
 ### 5. Verify the actual raster output
 
-Before giving the user the preview URL, open the preview with `?qa=1`. Wait until the page reports `QA raster ready`, then inspect every image inside `.qa-raster-preview`. These images use the same capture path as the final PNG and PDF exports.
+Before giving the user the preview URL, open the preview with `?qa=1`. The built-in visual regression must exercise Dark and Paper across all five page types, validate the live DOM visual layers, and capture every slide through the final PNG/PDF raster path. Wait until the page reports `QA raster ready · <pages> pages × 2 surfaces`, then inspect every image inside `.qa-raster-preview`.
 
-Treat any missing SVG stroke or fill, wrong color token, fallback font, clipped or overflowing copy, unreadable grain, incorrect surface, or console error as blocking. Fix the renderer or deck and repeat QA; do not accept a correct live DOM preview as proof that the actual raster output is correct.
+Treat any missing background field, grid, fade mask, local copy mask, SVG stroke or fill, wrong color token, fallback font, clipped or overflowing copy, unreadable grain, incorrect surface, raster-detail failure, or console error as blocking. Fix the renderer or deck and repeat QA; neither a correct live DOM preview nor a raster-only spot check is sufficient by itself.
 
 Keep the working copy and any QA artifacts available for likely revisions. Do not treat QA downloads as the user's formal deliverables.
 
