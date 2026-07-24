@@ -175,6 +175,22 @@ export function validateDeck(deck) {
         );
       }
     }
+    if (slide?.type === "process") {
+      const itemCount = Array.isArray(slide.items) ? slide.items.length : 0;
+      const labelCount = Array.isArray(slide.visual?.labels)
+        ? slide.visual.labels.length
+        : 0;
+      if (itemCount < 2 || itemCount > 6) {
+        errors.push(`${label} process slide requires 2–6 visible items.`);
+      }
+      if (slide.visual?.kind !== "process") {
+        errors.push(`${label} process slide requires a process visual.`);
+      } else if (labelCount !== itemCount) {
+        errors.push(
+          `${label} process slide requires one visual label for each visible item.`
+        );
+      }
+    }
     if (
       slide?.type === "editorial" &&
       !slide?.visual &&

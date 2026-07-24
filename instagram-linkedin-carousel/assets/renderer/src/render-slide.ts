@@ -1,5 +1,6 @@
-import type { Slide } from "./types";
-import { escapeHtml, renderVisual } from "./visuals";
+import type { Slide } from "./types.ts";
+import { layoutMetadata } from "./layout.ts";
+import { escapeHtml, renderVisual } from "./visuals.ts";
 
 function highlightedTitle(slide: Slide) {
   const title = slide.title;
@@ -10,16 +11,6 @@ function highlightedTitle(slide: Slide) {
   const before = title.slice(0, start);
   const after = title.slice(start + highlight.length);
   return `${escapeHtml(before)}<mark>${escapeHtml(highlight)}</mark>${escapeHtml(after)}`;
-}
-
-function density(slide: Slide) {
-  const score =
-    slide.title.length +
-    (slide.body?.length ?? 0) * 0.45 +
-    (slide.items ?? []).reduce((sum, item) => sum + item.length * 0.6, 0);
-  if (score > 110) return "dense";
-  if (score < 58) return "compact";
-  return "standard";
 }
 
 function chrome(slide: Slide, total: number) {
@@ -85,6 +76,30 @@ function listItems(slide: Slide) {
   `;
 }
 
+function processItems(slide: Slide) {
+  const items = slide.items ?? [];
+  const labels = slide.visual?.labels ?? [];
+  if (!items.length) return renderVisual(slide);
+
+  return `
+    <ol class="process-list">
+      ${items
+        .map(
+          (item, index) => `
+            <li>
+              <span class="process-number">${String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <span class="process-label">${escapeHtml(labels[index] ?? `STEP ${index + 1}`)}</span>
+                <strong>${escapeHtml(item)}</strong>
+              </div>
+            </li>
+          `
+        )
+        .join("")}
+    </ol>
+  `;
+}
+
 function cover(slide: Slide) {
   return `
     <div class="cover-copy" data-zone="copy">
@@ -114,10 +129,7 @@ function process(slide: Slide) {
       <h2 id="slide-title-${escapeHtml(slide.id)}">${highlightedTitle(slide)}</h2>
       ${body(slide)}
     </div>
-    <div class="process-visual" data-zone="visual">${renderVisual(slide)}</div>
-    <ol class="sr-only">${(slide.items ?? [])
-      .map((item) => `<li>${escapeHtml(item)}</li>`)
-      .join("")}</ol>
+    <div class="process-visual" data-zone="visual">${processItems(slide)}</div>
   `;
 }
 
@@ -146,6 +158,7 @@ function conclusion(slide: Slide) {
 }
 
 export function renderSlide(slide: Slide, total: number) {
+  const layout = layoutMetadata(slide);
   const content = {
     cover,
     editorial,
@@ -156,7 +169,9 @@ export function renderSlide(slide: Slide, total: number) {
 
   return `
     <article class="slide slide--${slide.type}" data-type="${slide.type}"
-      data-density="${density(slide)}" aria-labelledby="slide-title-${escapeHtml(slide.id)}">
+      data-density="${layout.density}" data-item-count="${layout.itemCount}"
+      data-item-density="${layout.itemDensity}" style="--item-count: ${Math.max(1, layout.itemCount)}"
+      aria-labelledby="slide-title-${escapeHtml(slide.id)}">
       ${chrome(slide, total)}
       <div class="slide-grain" aria-hidden="true"></div>
       <section class="slide-content">${content}</section>

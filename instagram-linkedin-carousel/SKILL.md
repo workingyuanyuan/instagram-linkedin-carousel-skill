@@ -5,7 +5,7 @@ description: "Transform pure-text long-form writing directly into platform-speci
 
 # Instagram-LinkedIn Carousel
 
-Transform source text into distinct Instagram or LinkedIn carousel narratives, require explicit copy approval, verify the actual raster output, then hand off a lightweight browser preview where the user exports the platform-correct files.
+Transform source text into distinct Instagram or LinkedIn carousel narratives, require explicit copy approval, then create a lightweight browser preview and the platform-correct export.
 
 ## Collect the input
 
@@ -59,35 +59,45 @@ Close with a concrete synthesis, implication, boundary, decision rule, or source
 
 ### 3. Stop for copy approval
 
-Present the complete text draft before creating a preview:
+Write the candidate `deck.json` before presenting the draft. This is a copy artifact only, not permission to scaffold or render. Validate it, then generate the review text directly from that exact file:
 
-1. target platform and selected framework;
-2. companion caption/post;
-3. every slide number, type, title, body, list/process items, highlight, and planned diagram;
-4. a factual-integrity note identifying any source claims or numbers retained.
+```powershell
+node "<skill-dir>\scripts\validate-deck.mjs" "<deck.json>"
+node "<skill-dir>\scripts\format-draft.mjs" "<deck.json>"
+```
+
+State the selected framework before the generated block, then paste the formatter output unchanged. Never manually transcribe, summarize, polish, or regenerate slide copy between `deck.json` and the review message. The generated block contains the target platform, companion caption/post, and every slide number, type, title, body, list/process item, highlight, and planned diagram. Add a factual-integrity note after it identifying any source claims or numbers retained.
 
 Offer the user a choice to suggest revisions or directly edit the copy. Continue revising until the user explicitly approves.
 
-**Hard stop:** Do not create the renderer working copy, start a dev server, open a browser preview, render slides, or export files before explicit approval. If approved copy later requires a meaning-changing edit, return to this gate.
+After explicit approval, seal the exact reviewed fields:
+
+```powershell
+node "<skill-dir>\scripts\approve-copy.mjs" "<deck.json>" "<approval.json>"
+```
+
+The receipt is invalidated by any later change to the caption, slide types, titles, bodies, items, highlights, or visual labels. Never regenerate the receipt unless the user has reviewed and explicitly approved a newly formatted draft.
+
+**Hard stop:** Do not create the renderer working copy, start a dev server, open a browser preview, render slides, or export files before explicit approval and a matching approval receipt. If approved copy later requires any visible edit, return to this gate.
 
 ### 4. Build the approved deck
 
-Read [references/deck-contract.md](references/deck-contract.md) before writing `deck.json`. Read [references/visual-system.md](references/visual-system.md) before creating or modifying visual output.
+Read [references/deck-contract.md](references/deck-contract.md) before writing the candidate `deck.json`. Read [references/visual-system.md](references/visual-system.md) before creating or modifying visual output.
 
-Write the complete original text into `sourceText` and the approved platform copy into the deck. Use CSS/SVG/Canvas/JS drawings derived from the copy for processes, comparisons, systems, and results. Never request or synthesize screenshots.
+Use the same sealed `deck.json`; do not create a second deck or rewrite its copy. It already contains the complete original text in `sourceText` and the approved platform copy. Use CSS/SVG/Canvas/JS drawings derived from the copy for processes, comparisons, systems, and results. Never request or synthesize screenshots.
 
 Validate before scaffolding:
 
-```sh
-node "<skill-dir>/scripts/validate-deck.mjs" "<deck.json>"
+```powershell
+node "<skill-dir>\scripts\validate-deck.mjs" "<deck.json>"
 ```
 
 Treat every validation error as blocking.
 
 Create an isolated working copy:
 
-```sh
-node "<skill-dir>/scripts/create-carousel.mjs" --deck "<deck.json>" --output "<working-directory>"
+```powershell
+node "<skill-dir>\scripts\create-carousel.mjs" --deck "<deck.json>" --approval "<approval.json>" --output "<working-directory>"
 ```
 
 Require Node.js 20+, npm, and a Chromium-compatible browser on Windows, macOS, or Linux. Install dependencies inside the working copy and start Vite on an available localhost port. Keep the source Skill clean; never inject user copy into `assets/renderer`.
@@ -114,6 +124,8 @@ Export:
 - LinkedIn as one image-based multi-page PDF with 4:5 pages.
 
 Use the same visual system for both platforms. Do not display `1080 × 1350` in slide chrome.
+
+After export, report the artifact paths and stop the temporary dev server when it is no longer needed.
 
 After QA passes, give the user the preview URL without the `qa` query. Let the user trigger the platform-correct export action in the browser. Do not trigger that formal export or copy its downloads on the user's behalf.
 

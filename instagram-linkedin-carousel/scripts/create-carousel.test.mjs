@@ -14,6 +14,7 @@ import {
   createCarousel,
   resolveRendererPath
 } from "./create-carousel.mjs";
+import { createApprovalReceipt } from "./copy-integrity.mjs";
 
 const deck = {
   platform: "linkedin",
@@ -73,11 +74,17 @@ const deck = {
 test("creates an isolated renderer working copy with approved deck data", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "carousel-skill-test-"));
   const deckPath = path.join(root, "deck.json");
+  const approvalPath = path.join(root, "approval.json");
   const outputPath = path.join(root, "working-copy");
 
   try {
     await writeFile(deckPath, JSON.stringify(deck), "utf8");
-    await createCarousel({ deckPath, outputPath });
+    await writeFile(
+      approvalPath,
+      JSON.stringify(createApprovalReceipt(deck)),
+      "utf8"
+    );
+    await createCarousel({ deckPath, approvalPath, outputPath });
 
     const copiedDeck = JSON.parse(
       await readFile(path.join(outputPath, "public", "deck.json"), "utf8")
@@ -98,6 +105,7 @@ test("creates an isolated renderer working copy with approved deck data", async 
 test("refuses to scaffold an invalid deck", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "carousel-skill-test-"));
   const deckPath = path.join(root, "deck.json");
+  const approvalPath = path.join(root, "approval.json");
   const outputPath = path.join(root, "working-copy");
 
   try {
@@ -106,10 +114,40 @@ test("refuses to scaffold an invalid deck", async () => {
       JSON.stringify({ ...deck, grain: "off" }),
       "utf8"
     );
+    await writeFile(
+      approvalPath,
+      JSON.stringify(createApprovalReceipt(deck)),
+      "utf8"
+    );
 
     await assert.rejects(
-      createCarousel({ deckPath, outputPath }),
+      createCarousel({ deckPath, approvalPath, outputPath }),
       /grain must be subtle/
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("refuses to scaffold copy changed after approval", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "carousel-skill-test-"));
+  const deckPath = path.join(root, "deck.json");
+  const approvalPath = path.join(root, "approval.json");
+  const outputPath = path.join(root, "working-copy");
+
+  try {
+    await writeFile(
+      approvalPath,
+      JSON.stringify(createApprovalReceipt(deck)),
+      "utf8"
+    );
+    const changedDeck = structuredClone(deck);
+    changedDeck.slides[1].body = "The approved explanation was silently rewritten.";
+    await writeFile(deckPath, JSON.stringify(changedDeck), "utf8");
+
+    await assert.rejects(
+      createCarousel({ deckPath, approvalPath, outputPath }),
+      /does not match the user-approved draft/
     );
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -131,11 +169,7 @@ test("finds the renderer in canonical and flattened skill asset layouts", async 
       "utf8"
     );
     await mkdir(path.join(flatRoot, "assets"), { recursive: true });
-    await writeFile(
-      path.join(flatRoot, "assets", "package.json"),
-      "{}",
-      "utf8"
-    );
+    await writeFile(path.join(flatRoot, "assets", "package.json"), "{}", "utf8");
 
     assert.equal(
       await resolveRendererPath(nestedRoot),

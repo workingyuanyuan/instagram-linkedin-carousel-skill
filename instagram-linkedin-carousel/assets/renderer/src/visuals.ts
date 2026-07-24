@@ -1,4 +1,4 @@
-import type { Slide, SlideVisual } from "./types";
+import type { Slide, SlideVisual } from "./types.ts";
 
 export function escapeHtml(value: string) {
   return value.replace(

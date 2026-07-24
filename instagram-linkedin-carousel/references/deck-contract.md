@@ -1,6 +1,23 @@
 # Deck data contract
 
-Read this file after the copy draft is approved and before writing `deck.json`.
+Read this file before writing the candidate `deck.json`. The candidate deck is the single source of truth for both user review and rendering.
+
+## Approval integrity
+
+Never compose the chat review separately from the deck. Validate the candidate, then generate the complete user-facing draft from it:
+
+```powershell
+node "<skill-dir>\scripts\validate-deck.mjs" "<deck.json>"
+node "<skill-dir>\scripts\format-draft.mjs" "<deck.json>"
+```
+
+Paste that output unchanged. After the user explicitly approves it, seal the exact visible copy:
+
+```powershell
+node "<skill-dir>\scripts\approve-copy.mjs" "<deck.json>" "<approval.json>"
+```
+
+`create-carousel.mjs` requires this receipt and rejects any drift in the platform, caption, slide type, eyebrow, title, body, items, highlight, visual kind, or visual labels. A changed draft requires renewed user review and a new receipt.
 
 ## Required top-level fields
 
@@ -56,6 +73,8 @@ Allowed `visual.kind` values:
 
 Editorial slides must provide either `visual` for a drawn diagram or non-empty `items` for a structured ledger. List slides use non-empty `items` as their lower visual field.
 
+`process` slides require 2–6 visible `items`, `visual.kind: "process"`, and exactly one concise visual label per item. The renderer displays both the label and the approved item text.
+
 ## Content limits
 
 - Keep `eyebrow` short, structural, and uppercase when Latin.
@@ -79,4 +98,4 @@ Run before scaffolding a preview:
 node "<skill-dir>\scripts\validate-deck.mjs" "<path-to-deck.json>"
 ```
 
-Treat every validation error as blocking. Revise the approved copy only when necessary to resolve the error; if the change alters meaning, return to the user for approval again.
+Treat every validation error as blocking. Any visible copy edit invalidates the prior approval; regenerate the formatted draft and return to the user for approval again.

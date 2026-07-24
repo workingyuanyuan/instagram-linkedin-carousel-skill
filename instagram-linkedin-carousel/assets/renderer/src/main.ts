@@ -45,7 +45,11 @@ function assertRenderedVisualContract(
       throw new Error(`Slide ${slide.id} is missing its lower visual field`);
     }
 
-    if (slide.visual && !visualZone.querySelector('svg[role="img"]')) {
+    if (
+      slide.visual &&
+      !(slide.type === "process" && visualZone.querySelector(".process-list")) &&
+      !visualZone.querySelector('svg[role="img"]')
+    ) {
       throw new Error(`Slide ${slide.id} expects an SVG visual`);
     }
 

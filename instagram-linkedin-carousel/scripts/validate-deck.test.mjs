@@ -127,6 +127,25 @@ test("rejects malformed slide data before it reaches the renderer", () => {
   assert.ok(errors.some((error) => error.includes("visual.labels must be an array")));
 });
 
+test("requires process copy and route labels to remain one-to-one", () => {
+  const missingItems = structuredClone(validDeck);
+  delete missingItems.slides[2].items;
+
+  const mismatchedLabels = structuredClone(validDeck);
+  mismatchedLabels.slides[2].visual.labels.pop();
+
+  assert.ok(
+    validateDeck(missingItems).some((error) =>
+      error.includes("process slide requires 2–6 visible items")
+    )
+  );
+  assert.ok(
+    validateDeck(mismatchedLabels).some((error) =>
+      error.includes("one visual label for each visible item")
+    )
+  );
+});
+
 test("requires editorial slides to provide a diagram or structured ledger", () => {
   const deck = structuredClone(validDeck);
   delete deck.slides[1].visual;
