@@ -5,7 +5,7 @@ description: "Transform pure-text long-form writing directly into platform-speci
 
 # Instagram-LinkedIn Carousel
 
-Transform source text into distinct Instagram or LinkedIn carousel narratives, require explicit copy approval, then create a lightweight browser preview and the platform-correct export.
+Transform source text into distinct Instagram or LinkedIn carousel narratives, require explicit copy approval, verify the actual raster output, then hand off a lightweight browser preview where the user exports the platform-correct files.
 
 ## Collect the input
 
@@ -78,21 +78,29 @@ Write the complete original text into `sourceText` and the approved platform cop
 
 Validate before scaffolding:
 
-```powershell
-node "<skill-dir>\scripts\validate-deck.mjs" "<deck.json>"
+```sh
+node "<skill-dir>/scripts/validate-deck.mjs" "<deck.json>"
 ```
 
 Treat every validation error as blocking.
 
 Create an isolated working copy:
 
-```powershell
-node "<skill-dir>\scripts\create-carousel.mjs" --deck "<deck.json>" --output "<working-directory>"
+```sh
+node "<skill-dir>/scripts/create-carousel.mjs" --deck "<deck.json>" --output "<working-directory>"
 ```
 
-Install dependencies inside the working copy, start the Vite preview on an available localhost port, and give the user the preview URL. Keep the source Skill clean; never inject user copy into `assets/renderer`.
+Require Node.js 20+, npm, and a Chromium-compatible browser on Windows, macOS, or Linux. Install dependencies inside the working copy and start Vite on an available localhost port. Keep the source Skill clean; never inject user copy into `assets/renderer`.
 
-### 5. Preview and export
+### 5. Verify the actual raster output
+
+Before giving the user the preview URL, open the preview with `?qa=1`. Wait until the page reports `QA raster ready`, then inspect every image inside `.qa-raster-preview`. These images use the same capture path as the final PNG and PDF exports.
+
+Treat any missing SVG stroke or fill, wrong color token, fallback font, clipped or overflowing copy, unreadable grain, incorrect surface, or console error as blocking. Fix the renderer or deck and repeat QA; do not accept a correct live DOM preview as proof that the actual raster output is correct.
+
+Keep the working copy and any QA artifacts available for likely revisions. Do not treat QA downloads as the user's formal deliverables.
+
+### 6. Hand off preview and user export
 
 Keep the preview toolbar limited to:
 
@@ -107,7 +115,9 @@ Export:
 
 Use the same visual system for both platforms. Do not display `1080 × 1350` in slide chrome.
 
-After export, report the artifact paths and stop the temporary dev server when it is no longer needed.
+After QA passes, give the user the preview URL without the `qa` query. Let the user trigger the platform-correct export action in the browser. Do not trigger that formal export or copy its downloads on the user's behalf.
+
+Keep the preview and QA working files available while revisions remain possible. In the final response, remind the user that, if no changes are needed, they can instruct the agent to stop the server and delete the working copy, QA images, and related temporary files.
 
 ## Preserve non-negotiable visual rules
 

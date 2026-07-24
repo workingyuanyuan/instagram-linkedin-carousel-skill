@@ -6,7 +6,7 @@ import type { Slide } from "./types";
 const WIDTH = 1080;
 const HEIGHT = 1350;
 
-async function capture(slide: HTMLElement) {
+export async function captureSlide(slide: HTMLElement) {
   await document.fonts?.ready;
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() => resolve())
@@ -52,7 +52,7 @@ export async function exportInstagram(
 ) {
   for (const [index, element] of elements.entries()) {
     onProgress(`正在輸出 ${index + 1} / ${elements.length}`);
-    download(await capture(element), fileName(slides[index], index));
+    download(await captureSlide(element), fileName(slides[index], index));
   }
   onProgress(`已輸出 ${elements.length} 張 1080 × 1350 PNG`);
 }
@@ -72,7 +72,14 @@ export async function exportLinkedIn(
   for (const [index, element] of elements.entries()) {
     onProgress(`正在建立 PDF ${index + 1} / ${elements.length}`);
     if (index > 0) document.addPage([WIDTH, HEIGHT], "portrait");
-    document.addImage(await capture(element), "PNG", 0, 0, WIDTH, HEIGHT);
+    document.addImage(
+      await captureSlide(element),
+      "PNG",
+      0,
+      0,
+      WIDTH,
+      HEIGHT
+    );
   }
 
   document.save("linkedin-carousel.pdf");

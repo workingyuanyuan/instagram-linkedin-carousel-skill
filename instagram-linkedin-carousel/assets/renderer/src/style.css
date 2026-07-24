@@ -1,7 +1,7 @@
 :root {
   color: #eee4d5;
   background: #10110f;
-  font-family: "Noto Sans TC", system-ui, sans-serif;
+  font-family: "Noto Sans TC Variable", system-ui, sans-serif;
   font-synthesis: none;
   --accent-primary: #a95d35;
   --accent-secondary: #b55829;
@@ -64,7 +64,7 @@ button {
 .slide-chrome,
 .figure-index,
 .figure-label {
-  font-family: "Noto Sans TC", system-ui, sans-serif;
+  font-family: "IBM Plex Mono", "Noto Sans TC Variable", monospace;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -78,7 +78,7 @@ button {
 
 .workspace-header h1 {
   margin: 0.45rem 0 0;
-  font-family: "Noto Serif TC", Georgia, serif;
+  font-family: "Noto Serif TC Variable", Georgia, serif;
   font-size: clamp(2rem, 5vw, 4rem);
   line-height: 0.96;
 }
@@ -181,6 +181,32 @@ button {
   --text: var(--light-ink);
   --muted: var(--muted-dark);
   --rule: rgb(238 228 213 / 38%);
+}
+
+.qa-raster-preview {
+  margin-top: 8rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgb(238 228 213 / 24%);
+}
+
+.qa-raster-preview h2 {
+  margin: 0.5rem 0 2rem;
+  font-family: "Noto Serif TC Variable", Georgia, serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+
+.qa-raster-grid {
+  display: grid;
+  justify-items: center;
+  gap: clamp(3rem, 8vw, 8rem);
+}
+
+.qa-raster-grid img {
+  display: block;
+  width: min(100%, 1080px);
+  height: auto;
+  background: var(--frame);
+  box-shadow: 0 2rem 6rem rgb(0 0 0 / 45%);
 }
 
 .carousel-preview[data-surface="paper"] {
@@ -331,7 +357,7 @@ button {
 .slide h2 {
   max-width: 78cqw;
   margin: 0;
-  font-family: "Noto Serif TC", Georgia, serif;
+  font-family: "Noto Serif TC Variable", Georgia, serif;
   font-size: clamp(2rem, 6.1cqw, 4.15rem);
   font-weight: 900;
   line-height: 1.1;
@@ -359,7 +385,7 @@ button {
 
 .slide-deck {
   max-width: 64cqw;
-  font-family: "Noto Serif TC", Georgia, serif;
+  font-family: "Noto Serif TC Variable", Georgia, serif;
   font-size: 2.45cqw;
 }
 
@@ -530,7 +556,7 @@ button {
 
 .metric-ledger strong,
 .scope-list strong {
-  font-family: "Noto Serif TC", Georgia, serif;
+  font-family: "Noto Serif TC Variable", Georgia, serif;
   font-size: 2.55cqw;
   line-height: 1.35;
 }
@@ -614,7 +640,7 @@ button {
   border: 0.14cqw solid var(--rule);
   border-top: 0.9cqw solid var(--orange);
   color: var(--text);
-  font-family: "Noto Serif TC", Georgia, serif;
+  font-family: "Noto Serif TC Variable", Georgia, serif;
   font-size: 2.25cqw;
 }
 
