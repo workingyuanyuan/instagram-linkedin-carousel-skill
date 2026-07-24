@@ -25,6 +25,47 @@ function control(
     data-value="${value}" aria-pressed="${selected}">${label}</button>`;
 }
 
+function assertRenderedVisualContract(
+  deck: Deck,
+  elements: HTMLElement[]
+) {
+  if (elements.length !== deck.slides.length) {
+    throw new Error(
+      `Rendered ${elements.length} slides for a ${deck.slides.length}-slide deck`
+    );
+  }
+
+  deck.slides.forEach((slide, index) => {
+    const element = elements[index];
+    const visualZone = element.querySelector<HTMLElement>('[data-zone="visual"]');
+    if (!visualZone) {
+      throw new Error(`Slide ${slide.id} is missing its lower visual field`);
+    }
+
+    if (slide.visual && !visualZone.querySelector('svg[role="img"]')) {
+      throw new Error(`Slide ${slide.id} expects an SVG visual`);
+    }
+
+    if (
+      slide.type === "editorial" &&
+      !slide.visual &&
+      !visualZone.querySelector(".metric-ledger")
+    ) {
+      throw new Error(`Slide ${slide.id} expects a structured editorial ledger`);
+    }
+
+    if (slide.type === "editorial" && slide.body) {
+      const matchingBodyCopies = [...element.querySelectorAll(".slide-body")]
+        .filter((node) => node.textContent?.trim() === slide.body?.trim());
+      if (matchingBodyCopies.length !== 1) {
+        throw new Error(
+          `Slide ${slide.id} must render editorial body copy exactly once`
+        );
+      }
+    }
+  });
+}
+
 async function renderQaRasterPreview(
   elements: HTMLElement[],
   status: HTMLElement
@@ -133,6 +174,7 @@ async function start() {
     const elements = [...preview.querySelectorAll<HTMLElement>(".slide")];
     exportButton.disabled = true;
     try {
+      assertRenderedVisualContract(deck, elements);
       if (deck.platform === "linkedin") {
         await exportLinkedIn(elements, (message) => (status.textContent = message));
       } else {
@@ -153,8 +195,10 @@ async function start() {
   const searchParams = new URL(window.location.href).searchParams;
   if (searchParams.has("qa")) {
     exportButton.disabled = true;
+    const elements = [...preview.querySelectorAll<HTMLElement>(".slide")];
+    assertRenderedVisualContract(deck, elements);
     await renderQaRasterPreview(
-      [...preview.querySelectorAll<HTMLElement>(".slide")],
+      elements,
       status
     );
     exportButton.disabled = false;
