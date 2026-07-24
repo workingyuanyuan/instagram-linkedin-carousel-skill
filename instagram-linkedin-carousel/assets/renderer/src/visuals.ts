@@ -41,8 +41,8 @@ function switchboard(slide: Slide, visual: SlideVisual) {
           `;
         })
         .join("")}
-      <text class="figure-index" x="355" y="270" text-anchor="middle">ROUTE</text>
-      <text class="figure-index" x="355" y="304" text-anchor="middle">MATRIX</text>
+      <text class="figure-label figure-label--accent" x="355" y="270" text-anchor="middle">ROUTE</text>
+      <text class="figure-label figure-label--accent" x="355" y="304" text-anchor="middle">MATRIX</text>
       <text class="figure-label" x="30" y="258">TEXT / IN</text>
     </svg>
   `;
@@ -88,7 +88,7 @@ function rails(slide: Slide, visual: SlideVisual) {
           const y = labels.length === 1 ? 230 : 70 + index * gap;
           const end = 470 + index * (190 / Math.max(1, labels.length - 1));
           return `
-            <text class="figure-index" x="48" y="${y - 28}">${escapeHtml(label)}</text>
+            <text class="figure-label figure-label--accent" x="48" y="${y - 28}">${escapeHtml(label)}</text>
             <path class="figure-rule" d="M48 ${y}H712"></path>
             <path class="figure-route" d="M48 ${y}H${end}"></path>
             <circle class="${index % 2 ? "figure-node" : "figure-terminal"}" cx="${end}" cy="${y}" r="${index % 2 ? 9 : 14}"></circle>

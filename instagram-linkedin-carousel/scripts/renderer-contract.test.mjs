@@ -37,6 +37,33 @@ test("reading copy has an explicit bundled serif contract", async () => {
   );
 });
 
+test("visual labels use the editorial serif family", async () => {
+  const foundation = await source("visual-foundation.css");
+  const layouts = await source("visual-layouts.css");
+
+  assert.match(
+    foundation,
+    /\.figure-label\s*\{[\s\S]*?font-family:\s*var\(--font-editorial\)/
+  );
+  assert.match(
+    foundation,
+    /\.section-label,[\s\S]*?\.figure-index,[\s\S]*?font-family:\s*var\(--font-technical\)/
+  );
+  assert.match(
+    layouts,
+    /\.process-label[\s\S]*?font-family:\s*var\(--font-editorial\)/
+  );
+});
+
+test("diagram labels use the label class while numeric markers keep the index class", async () => {
+  const visuals = await source("visuals.ts");
+
+  assert.match(visuals, /class="figure-label figure-label--accent"[^>]*>ROUTE<\/text>/);
+  assert.match(visuals, /class="figure-label figure-label--accent"[^>]*>MATRIX<\/text>/);
+  assert.match(visuals, /class="figure-index"[^>]*>\$\{String\(index \+ 1\)/);
+  assert.match(visuals, /class="figure-label figure-label--accent" x="48"/);
+});
+
 test("both PNG and PDF export actions are always rendered", async () => {
   const main = await source("main.ts");
 

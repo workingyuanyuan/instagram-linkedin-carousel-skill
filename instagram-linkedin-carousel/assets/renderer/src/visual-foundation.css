@@ -141,11 +141,14 @@
 
 .section-label,
 .slide-chrome,
-.figure-label,
 .figure-index,
 .metric-name,
 .metric-number {
   font-family: var(--font-technical);
+}
+
+.figure-label {
+  font-family: var(--font-editorial);
 }
 
 .slide-chrome {
@@ -249,6 +252,10 @@
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.12em;
+}
+
+.figure-label--accent {
+  fill: var(--accent-primary);
 }
 
 .figure-label--large {

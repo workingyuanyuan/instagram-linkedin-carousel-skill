@@ -11,7 +11,7 @@ Read this file before creating or modifying the renderer. These rules are non-ne
 - Keep high-density fine grain visible on every slide. Do not offer an off state.
 - Allow grain opacity only at `0.08`, `0.10`, or `0.12` with a roughly 180–220px repeating monochrome noise tile.
 - Reduce texture only under local text masks; never weaken it globally for readability.
-- Use warm serif typography for titles and reading text. Use monospace or restrained sans-serif only for chrome, indices, and technical labels.
+- Use warm serif typography for titles, reading text, and diagram labels. Use monospace or restrained sans-serif only for chrome, numeric indices, and technical metadata.
 - Use large editorial scale contrast, wide-tracked English metadata, thin rules, page numbers, and asymmetric but stable composition.
 - Put copy primarily in the upper region and drawn structure in the lower region. Choose the ratio per page from content density; do not force a universal 50/50 split.
 - Use CSS, SVG, Canvas, and JS primitives only. Do not render images or screenshots.

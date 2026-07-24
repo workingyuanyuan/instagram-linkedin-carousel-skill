@@ -337,7 +337,7 @@
 
 .process-label {
   color: var(--accent-primary);
-  font-family: "IBM Plex Mono", "Cascadia Mono", monospace;
+  font-family: var(--font-editorial);
   font-size: 1.45cqw;
   font-weight: 700;
   letter-spacing: 0.14em;
