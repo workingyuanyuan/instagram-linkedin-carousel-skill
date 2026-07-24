@@ -54,7 +54,7 @@ Allowed `visual.kind` values:
 - `process`: a routed sequence with two to six labels
 - `rails`: two to four labeled horizontal decision or synthesis rails
 
-`visual` is optional for editorial and list slides because their structured text is itself the lower visual field.
+Editorial slides must provide either `visual` for a drawn diagram or non-empty `items` for a structured ledger. List slides use non-empty `items` as their lower visual field.
 
 ## Content limits
 

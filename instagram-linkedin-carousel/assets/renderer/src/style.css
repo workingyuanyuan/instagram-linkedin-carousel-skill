@@ -644,14 +644,6 @@ button {
   font-size: 2.25cqw;
 }
 
-.editorial-pull {
-  display: grid;
-  height: 100%;
-  place-items: center;
-  border-top: 0.14cqw solid var(--rule);
-  border-bottom: 0.14cqw solid var(--rule);
-}
-
 .sr-only {
   position: absolute;
   width: 1px;

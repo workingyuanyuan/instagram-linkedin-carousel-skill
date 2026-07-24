@@ -46,13 +46,9 @@ function body(slide: Slide, className = "slide-body") {
 }
 
 function editorialItems(slide: Slide) {
-  if (!slide.items?.length) {
-    return `<div class="editorial-pull">${body(slide)}</div>`;
-  }
-
   return `
     <ol class="metric-ledger">
-      ${slide.items
+      ${(slide.items ?? [])
         .map(
           (item, index) => `
             <li>
@@ -65,6 +61,11 @@ function editorialItems(slide: Slide) {
         .join("")}
     </ol>
   `;
+}
+
+function editorialVisual(slide: Slide) {
+  if (slide.visual) return renderVisual(slide);
+  return editorialItems(slide);
 }
 
 function listItems(slide: Slide) {
@@ -102,7 +103,7 @@ function editorial(slide: Slide) {
       <h2 id="slide-title-${escapeHtml(slide.id)}">${highlightedTitle(slide)}</h2>
       ${body(slide)}
     </div>
-    <div class="editorial-visual" data-zone="visual">${editorialItems(slide)}</div>
+    <div class="editorial-visual" data-zone="visual">${editorialVisual(slide)}</div>
   `;
 }
 

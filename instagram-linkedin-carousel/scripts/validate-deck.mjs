@@ -175,6 +175,15 @@ export function validateDeck(deck) {
         );
       }
     }
+    if (
+      slide?.type === "editorial" &&
+      !slide?.visual &&
+      !(Array.isArray(slide?.items) && slide.items.length)
+    ) {
+      errors.push(
+        `${label} editorial requires visual or non-empty items for its lower visual field.`
+      );
+    }
   });
   if (new Set(slideIds).size !== slideIds.length) {
     errors.push("slide ids must be unique.");

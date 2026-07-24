@@ -126,3 +126,33 @@ test("rejects malformed slide data before it reaches the renderer", () => {
   assert.ok(errors.some((error) => error.includes("items must contain only text")));
   assert.ok(errors.some((error) => error.includes("visual.labels must be an array")));
 });
+
+test("requires editorial slides to provide a diagram or structured ledger", () => {
+  const deck = structuredClone(validDeck);
+  delete deck.slides[1].visual;
+  delete deck.slides[1].items;
+
+  const errors = validateDeck(deck);
+
+  assert.ok(
+    errors.some((error) =>
+      error.includes("editorial requires visual or non-empty items")
+    )
+  );
+});
+
+test("accepts editorial slides with either a diagram or structured ledger", () => {
+  const diagramDeck = structuredClone(validDeck);
+  diagramDeck.slides[1].visual = {
+    kind: "rails",
+    labels: ["COST", "THROUGHPUT"]
+  };
+  delete diagramDeck.slides[1].items;
+
+  const ledgerDeck = structuredClone(validDeck);
+  ledgerDeck.slides[1].items = ["Cost", "Throughput"];
+  delete ledgerDeck.slides[1].visual;
+
+  assert.deepEqual(validateDeck(diagramDeck), []);
+  assert.deepEqual(validateDeck(ledgerDeck), []);
+});
