@@ -36,19 +36,42 @@ function body(slide: Slide, className = "slide-body") {
     : "";
 }
 
+function renderedItemAttributes(item: string) {
+  return `data-rendered-item="true" data-source-text="${escapeHtml(item)}"`;
+}
+
+function splitEditorialItem(item: string) {
+  const divider = item.indexOf("｜");
+  if (divider < 0) return { name: item, description: "" };
+
+  return {
+    name: item.slice(0, divider).trim(),
+    description: item.slice(divider + 1).trim()
+  };
+}
+
 function editorialItems(slide: Slide) {
   return `
     <ol class="metric-ledger">
       ${(slide.items ?? [])
-        .map(
-          (item, index) => `
+        .map((item, index) => {
+          const { name, description } = splitEditorialItem(item);
+          return `
             <li>
               <span class="metric-number">${String(index + 1).padStart(2, "0")}</span>
-              <strong>${escapeHtml(item)}</strong>
+              <strong class="metric-copy${description ? "" : " metric-copy--unpaired"}"
+                ${renderedItemAttributes(item)}>
+                <span class="metric-name">${escapeHtml(name)}</span>
+                ${
+                  description
+                    ? `<span class="metric-description">${escapeHtml(description)}</span>`
+                    : ""
+                }
+              </strong>
               <span class="metric-scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
             </li>
-          `
-        )
+          `;
+        })
         .join("")}
     </ol>
   `;
@@ -67,31 +90,7 @@ function listItems(slide: Slide) {
           (item, index) => `
             <li>
               <span>${String(index + 1).padStart(2, "0")}</span>
-              <strong>${escapeHtml(item)}</strong>
-            </li>
-          `
-        )
-        .join("")}
-    </ol>
-  `;
-}
-
-function processItems(slide: Slide) {
-  const items = slide.items ?? [];
-  const labels = slide.visual?.labels ?? [];
-  if (!items.length) return renderVisual(slide);
-
-  return `
-    <ol class="process-list">
-      ${items
-        .map(
-          (item, index) => `
-            <li>
-              <span class="process-number">${String(index + 1).padStart(2, "0")}</span>
-              <div>
-                <span class="process-label">${escapeHtml(labels[index] ?? `STEP ${index + 1}`)}</span>
-                <strong>${escapeHtml(item)}</strong>
-              </div>
+              <strong ${renderedItemAttributes(item)}>${escapeHtml(item)}</strong>
             </li>
           `
         )
@@ -129,7 +128,7 @@ function process(slide: Slide) {
       <h2 id="slide-title-${escapeHtml(slide.id)}">${highlightedTitle(slide)}</h2>
       ${body(slide)}
     </div>
-    <div class="process-visual" data-zone="visual">${processItems(slide)}</div>
+    <div class="process-visual" data-zone="visual">${renderVisual(slide)}</div>
   `;
 }
 

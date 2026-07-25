@@ -74,10 +74,10 @@ Allowed `visual.kind` values:
 The page-type contract is closed: no field may be accepted and then omitted from the rendered raster.
 
 - `cover`: use a `switchboard` visual; do not provide `items`.
-- `editorial`: provide either `visual` for a drawn diagram or non-empty `items` for a structured ledger, never both.
+- `editorial`: provide either `visual` for a drawn diagram or non-empty `items` for a structured ledger, never both. Use `Technical name｜Explanation` when the source supports a paired metric hierarchy.
 - `list`: provide 2–6 visible `items`; do not provide `visual`.
 - `process`: provide 2–6 visible `items`, `visual.kind: "process"`, and exactly one concise visual label per item. The renderer displays both the label and approved item text.
-- `conclusion`: use a `rails` synthesis visual; do not provide `items`.
+- `conclusion`: use a `rails` synthesis visual; do not provide `items`. For a two-rail primary/explanation hierarchy, provide four labels in this order: primary one, description one, primary two, description two.
 
 ## Content limits
 

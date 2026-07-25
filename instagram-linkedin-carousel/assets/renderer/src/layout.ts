@@ -19,8 +19,16 @@ export function layoutMetadata(slide: Slide) {
     itemLengths.reduce((sum, length) => sum + length * 0.6, 0) +
     Math.max(0, items.length - 3) * 8;
   const density = score > 110 ? "dense" : score < 58 ? "compact" : "standard";
+  const longestItem = Math.max(0, ...itemLengths);
+  const averageItem =
+    itemLengths.length > 0
+      ? itemLengths.reduce((sum, length) => sum + length, 0) / itemLengths.length
+      : 0;
   const itemDensity =
-    items.length >= 5 || Math.max(0, ...itemLengths) > 48
+    longestItem > 48 ||
+    averageItem > 36 ||
+    (items.length >= 5 && averageItem > 20) ||
+    (items.length === 6 && longestItem > 40)
       ? "tight"
       : "standard";
 

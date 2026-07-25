@@ -86,6 +86,14 @@ Read [references/deck-contract.md](references/deck-contract.md) before writing t
 
 Use the same sealed `deck.json`; do not create a second deck or rewrite its copy. It already contains the complete original text in `sourceText` and the approved platform copy. Use CSS/SVG/Canvas/JS drawings derived from the copy for processes, comparisons, systems, and results. Never request or synthesize screenshots.
 
+Encode visual hierarchy in the approved deck:
+
+- use `Name｜Explanation` for Editorial ledger items when the source contains that relationship;
+- keep Process `visual.labels` technical and concise, with the corresponding approved `items` as visible secondary annotations;
+- order four Conclusion rail labels as primary one, description one, primary two, description two.
+
+Let the renderer derive visual share and item size from copy density. Never shrink a five-item List merely because it has five items, and never replace Process route geometry with bulky rows to make descriptions visible.
+
 Validate before scaffolding:
 
 ```powershell

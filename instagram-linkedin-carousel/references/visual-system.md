@@ -68,11 +68,18 @@ Do not add user-selectable accent colors. Static highlighted text uses `#a95d35`
 
 ## Five page types
 
-- **Cover:** dominant title and source-supported deck above; large switchboard, matrix, or route drawing below.
-- **Editorial:** claim or question above; ledger, comparison, or structured evidence below.
+- **Cover:** dominant title and source-supported deck above; large switchboard, matrix, or route drawing below. Increase the lower visual share when the copy is compact; reduce it only when copy density requires more room.
+- **Editorial:** claim or question above; ledger, comparison, or structured evidence below. When an item has `Name｜Description`, render the technical name as the primary label and the explanation as smaller muted reading text.
 - **List:** title and framing sentence above; indexed ruled list below.
-- **Process:** title above; vertically or horizontally routed SVG steps below.
-- **Conclusion:** concrete thesis above; rails or synthesis diagram followed by a compact paper note below.
+- **Process:** title above; vertically or horizontally routed SVG steps below. Keep the thin route drawing dominant; pair each technical label with its visible approved item as a restrained secondary annotation instead of replacing the drawing with cards or large rows.
+- **Conclusion:** concrete thesis above; rails or synthesis diagram followed by a compact paper note below. Treat rail labels as primary/description pairs: technical allocation labels use orange monospace, while their explanations use light serif text.
+
+## Dynamic composition
+
+- Derive layout from content density, item length, and item count; never shrink solely because a list contains five items.
+- Give short copy a larger visual share and larger item text. Reduce visual scale or typography only when measured copy density would otherwise wrap or overflow.
+- Preserve the page-type hierarchy while scaling. Dynamic sizing must not turn diagrams, primary labels, and explanations into one uniform visual level.
+- Verify the decision in both Dark and Paper raster output; CSS values alone are not evidence that the visual share is correct.
 
 The footer may contain a collection label but must not display `1080 × 1350`.
 

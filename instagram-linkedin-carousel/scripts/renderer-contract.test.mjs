@@ -25,7 +25,7 @@ test("reading copy has an explicit bundled serif contract", async () => {
   );
   assert.match(
     layouts,
-    /\.metric-ledger strong[\s\S]*?font-family:\s*var\(--font-editorial\)/
+    /\.metric-description[\s\S]*?font-family:\s*var\(--font-editorial\)/
   );
   assert.match(
     layouts,
@@ -33,7 +33,7 @@ test("reading copy has an explicit bundled serif contract", async () => {
   );
   assert.match(
     layouts,
-    /\.process-list strong[\s\S]*?font-family:\s*var\(--font-editorial\)/
+    /\.process-description[\s\S]*?font-family:\s*var\(--font-editorial\)/
   );
 });
 
@@ -51,17 +51,18 @@ test("visual labels use the editorial serif family", async () => {
   );
   assert.match(
     layouts,
-    /\.process-label[\s\S]*?font-family:\s*var\(--font-editorial\)/
+    /\.process-description[\s\S]*?font-family:\s*var\(--font-editorial\)/
   );
 });
 
-test("diagram labels use the label class while numeric markers keep the index class", async () => {
+test("diagram labels preserve primary and explanatory hierarchy", async () => {
   const visuals = await source("visuals.ts");
 
   assert.match(visuals, /class="figure-label figure-label--accent"[^>]*>ROUTE<\/text>/);
   assert.match(visuals, /class="figure-label figure-label--accent"[^>]*>MATRIX<\/text>/);
   assert.match(visuals, /class="figure-index"[^>]*>\$\{String\(index \+ 1\)/);
-  assert.match(visuals, /class="figure-label figure-label--accent" x="48"/);
+  assert.match(visuals, /class="figure-index allocation-primary"/);
+  assert.match(visuals, /class="figure-label figure-label--large allocation-description"/);
 });
 
 test("both PNG and PDF export actions are always rendered", async () => {

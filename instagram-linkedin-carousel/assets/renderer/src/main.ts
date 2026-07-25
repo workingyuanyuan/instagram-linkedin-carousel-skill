@@ -46,7 +46,6 @@ function assertRenderedVisualContract(
 
     if (
       slide.visual &&
-      !(slide.type === "process" && visualZone.querySelector(".process-list")) &&
       !visualZone.querySelector('svg[role="img"]')
     ) {
       throw new Error(`Slide ${slide.id} expects an SVG visual`);
@@ -71,7 +70,7 @@ function assertRenderedVisualContract(
     }
 
     const renderedItems = [
-      ...visualZone.querySelectorAll<HTMLElement>("li strong")
+      ...visualZone.querySelectorAll<Element>('[data-rendered-item="true"]')
     ];
     if (slide.items && renderedItems.length !== slide.items.length) {
       throw new Error(
@@ -80,9 +79,18 @@ function assertRenderedVisualContract(
     }
     slide.items?.forEach((item, itemIndex) => {
       const renderedItem = renderedItems[itemIndex];
-      if (renderedItem?.textContent?.trim() !== item.trim()) {
+      if (renderedItem?.getAttribute("data-source-text") !== item) {
         throw new Error(
           `Slide ${slide.id} must render item ${itemIndex + 1} exactly once`
+        );
+      }
+      const visibleCopy = renderedItem.textContent
+        ?.replaceAll("｜", "")
+        .replace(/\s+/g, "");
+      const expectedCopy = item.replaceAll("｜", "").replace(/\s+/g, "");
+      if (!visibleCopy?.includes(expectedCopy)) {
+        throw new Error(
+          `Slide ${slide.id} item ${itemIndex + 1} lost visible copy`
         );
       }
       const style = getComputedStyle(renderedItem);

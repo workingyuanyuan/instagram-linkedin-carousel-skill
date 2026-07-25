@@ -33,6 +33,29 @@ test("marks five wrapping CJK list items for compact list treatment", () => {
   });
 });
 
+test("keeps five concise list items large instead of shrinking by count alone", () => {
+  const slide = {
+    id: "04",
+    type: "list",
+    eyebrow: "ORCHESTRATOR / RETAINED SCOPE",
+    title: "有些工作不值得下放",
+    body: "委派的前提，是分工收益高於協作成本。",
+    items: [
+      "架構與共用契約",
+      "跨模組整合",
+      "高風險判斷",
+      "模糊需求的拆解",
+      "最終品質驗收"
+    ]
+  };
+
+  assert.deepEqual(layoutMetadata(slide), {
+    density: "standard",
+    itemCount: 5,
+    itemDensity: "standard"
+  });
+});
+
 test("marks three concise process items without treating them as overflow", () => {
   const slide = {
     id: "06",
@@ -50,7 +73,7 @@ test("marks three concise process items without treating them as overflow", () =
   });
 });
 
-test("renders approved process items visibly instead of hiding them from the slide", () => {
+test("renders approved process items inside the routed SVG instead of bulky rows", () => {
   const slide = {
     id: "06",
     type: "process",
@@ -66,8 +89,9 @@ test("renders approved process items visibly instead of hiding them from the sli
 
   const html = renderSlide(slide, 7);
 
-  assert.match(html, /class="process-list"/);
+  assert.match(html, /class="routing-figure routing-figure--process"/);
+  assert.match(html, /data-rendered-item/);
   assert.match(html, /介面與編輯任務/);
   assert.match(html, /FLASH/);
-  assert.doesNotMatch(html, /class="sr-only"/);
+  assert.doesNotMatch(html, /class="process-list"/);
 });
