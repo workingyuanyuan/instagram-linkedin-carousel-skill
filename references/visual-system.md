@@ -4,7 +4,7 @@ Read this file before creating or modifying the renderer. These rules are non-ne
 
 ## Invariants
 
-- Treat `assets/renderer/src/visual-foundation.css` and `visual-layouts.css` as the canonical visual primitives. The prototype imports these files; never reimplement their atmosphere or page layouts in a separate stylesheet.
+- Treat `assets/renderer/src/visual-foundation.css` and `visual-layouts.css` as the canonical visual primitives. The renderer imports these files; never reimplement their atmosphere or page layouts in a separate stylesheet.
 - Keep a persistent dark outer frame on every slide.
 - Allow only `dark` and `paper` content surfaces.
 - Treat Paper as a light content field embedded inside the dark frame, never as the global background.

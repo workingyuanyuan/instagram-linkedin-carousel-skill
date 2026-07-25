@@ -29,7 +29,7 @@ Accept pure text only. If the user supplies an image, screenshot, or photo as co
 
 ### 1. Select platform strategy and framework
 
-Read [references/platforms.md](references/platforms.md) after the platform is known. Read [references/frameworks.md](references/frameworks.md) before drafting slides.
+Read [references/instagram-linkedin-platforms.md](references/instagram-linkedin-platforms.md) after the platform is known. Read [references/frameworks.md](references/frameworks.md) before drafting slides.
 
 Select the framework that matches the source shape. Respect an explicit framework override unless the source cannot support it without invention; explain the conflict and choose a source-faithful alternative.
 
@@ -43,7 +43,7 @@ Create a platform-specific companion caption/post and a slide sequence using onl
 - `process`
 - `conclusion`
 
-Keep one primary idea per slide. Apply the **Prototype Compact Copy Contract** in [references/platforms.md](references/platforms.md): extract the conflict and resolution, turn each slide title into one claim or contrast, keep the body to one mechanism sentence, and reduce items to concrete visual nouns or verbs. Preserve the author’s claims and meaning. Never invent a fact, number, quote, result, experience, proof artifact, causal claim, or screenshot.
+Keep one primary idea per slide. Apply the **Prototype Compact Copy Contract** in [references/instagram-linkedin-platforms.md](references/instagram-linkedin-platforms.md): extract the conflict and resolution, turn each slide title into one claim or contrast, keep the body to one mechanism sentence, and reduce items to concrete visual nouns or verbs. Preserve the author’s claims and meaning. Never invent a fact, number, quote, result, experience, proof artifact, causal claim, or screenshot.
 
 Write in the source text’s dominant language unless the user explicitly requests another language. Default to 12–24 CJK characters for a title, 35–70 for an optional body, 6–18 per item, and 2–4 items. These are target ranges, not padding targets; omit body or items when they add no mechanism. Never exceed the hard renderer limits in [references/deck-contract.md](references/deck-contract.md), and never shrink type to rescue an over-dense draft.
 
