@@ -10,6 +10,32 @@ A lightweight skill that turns pure-text long-form writing into approved Instagr
 - Supports Dark or Paper surfaces, three grain levels, and the fixed orange-brown accent palette.
 - Provides both PNG and PDF export from the browser preview.
 
+## Showcase
+
+Every image below is a real 1080 × 1350 export from this skill, produced from `SKILL.md` itself as the source text and rendered after the copy-approval gate.
+
+### Five page types
+
+| Cover | Editorial | Process |
+|---|---|---|
+| ![Cover page](assets/showcase/cover.png) | ![Editorial page](assets/showcase/editorial.png) | ![Process page](assets/showcase/process.png) |
+
+| List | Conclusion |
+|---|---|
+| ![List page](assets/showcase/list.png) | ![Conclusion page](assets/showcase/conclusion.png) |
+
+### The same system in Chinese
+
+The visual system, page types, and limits are identical across languages; only the copy density changes.
+
+| Cover | Editorial | Process |
+|---|---|---|
+| ![Cover page in Chinese](assets/showcase/cover-zh.png) | ![Editorial page in Chinese](assets/showcase/editorial-zh.png) | ![Process page in Chinese](assets/showcase/process-zh.png) |
+
+| List | Conclusion |
+|---|---|
+| ![List page in Chinese](assets/showcase/list-zh.png) | ![Conclusion page in Chinese](assets/showcase/conclusion-zh.png) |
+
 ## Use
 
 Invoke `$instagram-linkedin-carousel` and provide:

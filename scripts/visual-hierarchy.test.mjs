@@ -24,15 +24,23 @@ test("cover restores the tall switchboard geometry and density-aware scale", asy
   assert.match(visuals, /viewBox="0 0 460 480"/);
   assert.match(
     layouts,
-    /\.slide--cover\[data-density="compact"\] \.slide-content\s*\{[\s\S]*?grid-template-rows:\s*32cqw/
+    /\.slide--cover \.slide-content\s*\{[\s\S]*?grid-template-rows:\s*minmax\(38cqw,\s*auto\)/
   );
   assert.match(
     layouts,
-    /\.slide--cover\[data-density="dense"\] \.slide-content\s*\{[\s\S]*?grid-template-rows:\s*46cqw/
+    /\.slide--cover\[data-density="compact"\] \.slide-content\s*\{[\s\S]*?grid-template-rows:\s*minmax\(32cqw,\s*auto\)/
   );
   assert.match(
     layouts,
-    /\.routing-figure--switchboard\s*\{[\s\S]*?width:\s*64cqw;[\s\S]*?height:\s*auto;[\s\S]*?max-width:\s*100%;/
+    /\.slide--cover\[data-density="dense"\] \.slide-content\s*\{[\s\S]*?grid-template-rows:\s*minmax\(46cqw,\s*auto\)/
+  );
+  assert.match(
+    layouts,
+    /\.cover-visual\s*\{[\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column;[\s\S]*?min-height:\s*0;/
+  );
+  assert.match(
+    layouts,
+    /\.routing-figure--switchboard\s*\{[\s\S]*?width:\s*64cqw;[\s\S]*?height:\s*auto;[\s\S]*?max-width:\s*100%;[\s\S]*?min-height:\s*0;[\s\S]*?flex:\s*0 1 auto;/
   );
   assert.match(
     layouts,
@@ -42,6 +50,33 @@ test("cover restores the tall switchboard geometry and density-aware scale", asy
     layouts,
     /\.slide--cover\[data-density="dense"\] \.routing-figure--switchboard\s*\{[\s\S]*?width:\s*56cqw;/
   );
+});
+
+test("cover keeps the drawn field dominant by stepping copy scale down", async () => {
+  const layouts = await source("visual-layouts.css");
+  const main = await source("main.ts");
+
+  for (const step of ["tight", "compact"]) {
+    assert.match(
+      layouts,
+      new RegExp(`\\.slide--cover\\[data-copy-fit="${step}"\\] h2\\s*\\{[\\s\\S]*?font-size:`)
+    );
+    assert.match(
+      layouts,
+      new RegExp(
+        `\\.slide--cover\\[data-copy-fit="${step}"\\] \\.slide-deck\\s*\\{[\\s\\S]*?font-size:`
+      )
+    );
+  }
+
+  assert.match(main, /const COVER_COPY_SHARE = 0\.44;/);
+  assert.match(main, /COVER_COPY_FIT_STEPS = \["", "tight", "compact"\]/);
+  assert.match(main, /await document\.fonts\?\.ready;/);
+  assert.match(
+    main,
+    /copy\.scrollHeight <= content\.clientHeight \* COVER_COPY_SHARE/
+  );
+  assert.match(main, /await fitCoverCopy\(preview\);/);
 });
 
 test("process pairs technical labels with visible approved descriptions", () => {

@@ -19,7 +19,7 @@
 
 .slide--cover .slide-content {
   display: grid;
-  grid-template-rows: 38cqw minmax(0, 1fr);
+  grid-template-rows: minmax(38cqw, auto) minmax(0, 1fr);
 }
 
 .cover-copy {
@@ -33,6 +33,22 @@
   font-size: 8.3cqw;
 }
 
+.slide--cover[data-copy-fit="tight"] h2 {
+  font-size: 7.2cqw;
+}
+
+.slide--cover[data-copy-fit="tight"] .slide-deck {
+  font-size: 2.7cqw;
+}
+
+.slide--cover[data-copy-fit="compact"] h2 {
+  font-size: 6.4cqw;
+}
+
+.slide--cover[data-copy-fit="compact"] .slide-deck {
+  font-size: 2.5cqw;
+}
+
 .slide-deck {
   max-width: 24em;
   margin: 3cqw 0 0;
@@ -44,8 +60,10 @@
 }
 
 .cover-visual {
-  display: grid;
-  place-items: end center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   min-height: 0;
 }
 
@@ -53,11 +71,13 @@
   width: 64cqw;
   height: auto;
   max-width: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
   opacity: 0.96;
 }
 
 .slide--cover[data-density="compact"] .slide-content {
-  grid-template-rows: 32cqw minmax(0, 1fr);
+  grid-template-rows: minmax(32cqw, auto) minmax(0, 1fr);
 }
 
 .slide--cover[data-density="compact"] .routing-figure--switchboard {
@@ -65,7 +85,7 @@
 }
 
 .slide--cover[data-density="dense"] .slide-content {
-  grid-template-rows: 46cqw minmax(0, 1fr);
+  grid-template-rows: minmax(46cqw, auto) minmax(0, 1fr);
 }
 
 .slide--cover[data-density="dense"] .routing-figure--switchboard {

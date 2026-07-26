@@ -107,6 +107,24 @@ function assertRenderedVisualContract(
   });
 }
 
+const COVER_COPY_SHARE = 0.44;
+const COVER_COPY_FIT_STEPS = ["", "tight", "compact"] as const;
+
+async function fitCoverCopy(preview: HTMLElement) {
+  await document.fonts?.ready;
+
+  preview.querySelectorAll<HTMLElement>(".slide--cover").forEach((slide) => {
+    const content = slide.querySelector<HTMLElement>(".slide-content");
+    const copy = slide.querySelector<HTMLElement>('[data-zone="copy"]');
+    if (!content || !copy) return;
+
+    for (const step of COVER_COPY_FIT_STEPS) {
+      slide.dataset.copyFit = step;
+      if (copy.scrollHeight <= content.clientHeight * COVER_COPY_SHARE) break;
+    }
+  });
+}
+
 async function start() {
   if (!app) throw new Error("Missing #app");
   const response = await fetch("/deck.json");
@@ -163,6 +181,8 @@ async function start() {
   if (!preview || exportButtons.length !== 2 || !status) {
     throw new Error("Incomplete workspace");
   }
+
+  await fitCoverCopy(preview);
 
   function select(name: "surface" | "grain", value: string) {
     app?.querySelectorAll<HTMLButtonElement>(`[data-control="${name}"]`).forEach(
