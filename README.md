@@ -49,7 +49,7 @@ Brand Voice: ...
 [paste the complete source text]
 ```
 
-Review the generated copy, request edits if needed, and explicitly approve it before preview or export. The skill does not process images, add CTAs, hashtags, or engagement prompts.
+Request an outline, a copy draft, a preview, or exported files. Goals and audience can be inferred from the request; Brand Voice is optional. Review the generated slide copy and explicitly approve it before preview or export. The editorial style uses compact, source-faithful text and a concrete closing insight.
 
 Requires Node.js 20+, npm, and a Chromium-compatible browser.
 

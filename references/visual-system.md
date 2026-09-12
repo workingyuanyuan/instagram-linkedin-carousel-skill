@@ -1,6 +1,6 @@
 # Mandatory visual system
 
-Read this file before creating or modifying the renderer. These rules are non-negotiable. The visual language is inspired by an archival, cinematic, printed publication; do not use official game assets, logos, character art, or branded interface copies.
+Use this guide when creating, inspecting, or changing visual output. The bundled renderer uses an archival, cinematic, printed-publication style with code-drawn visuals and original visual assets.
 
 ## Invariants
 
@@ -10,7 +10,7 @@ Read this file before creating or modifying the renderer. These rules are non-ne
 - Treat Paper as a light content field embedded inside the dark frame, never as the global background.
 - Keep high-density fine grain visible on every slide. Do not offer an off state.
 - Allow grain opacity only at `0.08`, `0.10`, or `0.12` with a roughly 180–220px repeating monochrome noise tile.
-- Reduce texture only under local text masks; never weaken it globally for readability.
+- Improve text readability with local masks while preserving the selected global grain level.
 - Use warm serif typography for titles, reading text, and diagram labels. Use monospace or restrained sans-serif only for chrome, numeric indices, and technical metadata.
 - Use large editorial scale contrast, wide-tracked English metadata, thin rules, page numbers, and asymmetric but stable composition.
 - Put copy primarily in the upper region and drawn structure in the lower region. Choose the ratio per page from content density; do not force a universal 50/50 split.
@@ -77,7 +77,7 @@ Do not add user-selectable accent colors. Static highlighted text uses `#a95d35`
 ## Dynamic composition
 
 - Derive layout from content density, item length, and item count; never shrink solely because a list contains five items.
-- Give short copy a larger visual share and larger item text. Reduce visual scale or typography only when measured copy density would otherwise wrap or overflow.
+- Give short copy a larger visual share and larger item text. Adjust layout within the renderer's density-based sizing while preserving readable type. If fitting the content requires rewriting or splitting approved copy, return to copy review.
 - Preserve the page-type hierarchy while scaling. Dynamic sizing must not turn diagrams, primary labels, and explanations into one uniform visual level.
 - Verify the decision in both Dark and Paper raster output; CSS values alone are not evidence that the visual share is correct.
 
@@ -92,6 +92,6 @@ The footer may contain a collection label but must not display `1080 × 1350`.
 - Respect `prefers-reduced-motion`.
 - Preserve structural borders in high-contrast mode.
 
-## Required visual regression
+## Visual verification
 
-Use the renderer's `?qa=1` mode after every visual change. It must validate the live DOM and the actual 1080×1350 raster for Dark and Paper, with the fixture containing `cover`, `editorial`, `list`, `process`, and `conclusion`. Missing pseudo-element backgrounds, grid fade masks, local copy masks, grain, surface separation, or raster detail are blocking failures.
+Follow [rendering and delivery](rendering.md#verify-the-actual-raster) for live DOM and raster checks, including fixture coverage when shared renderer behavior changes.

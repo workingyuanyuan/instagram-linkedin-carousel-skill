@@ -11,13 +11,13 @@ node "<skill-dir>\scripts\validate-deck.mjs" "<deck.json>"
 node "<skill-dir>\scripts\format-draft.mjs" "<deck.json>"
 ```
 
-Paste that output unchanged. After the user explicitly approves it, seal the exact visible copy:
+Paste that output unchanged and request approval when the next step is rendering. After the user explicitly approves it, seal the exact visible copy:
 
 ```powershell
 node "<skill-dir>\scripts\approve-copy.mjs" "<deck.json>" "<approval.json>"
 ```
 
-`create-carousel.mjs` requires this receipt and rejects any drift in the platform, caption, slide type, eyebrow, title, body, items, highlight, visual kind, or visual labels. A changed draft requires renewed user review and a new receipt.
+`create-carousel.mjs` requires this receipt and rejects any drift in the platform, caption, slide ID, type, eyebrow, title, body, items, highlight, visual kind, or visual labels. Changes to these fields require renewed user review and a new receipt. Surface and grain changes preserve the receipt. The receipt records a digest of copy; create it only when the conversation establishes approval of that exact draft.
 
 ## Required top-level fields
 
@@ -67,14 +67,14 @@ Allowed `type` values:
 
 Allowed `visual.kind` values:
 
-- `switchboard`: a central route matrix with up to four terminal labels
+- `switchboard`: a central route matrix with one to four terminal labels
 - `process`: a routed sequence with two to six labels
 - `rails`: two to four labeled horizontal decision or synthesis rails
 
 The page-type contract is closed: no field may be accepted and then omitted from the rendered raster.
 
 - `cover`: use a `switchboard` visual; do not provide `items`.
-- `editorial`: provide either `visual` for a drawn diagram or non-empty `items` for a structured ledger, never both. Use `Technical name｜Explanation` when the source supports a paired metric hierarchy.
+- `editorial`: provide either `visual` for a drawn diagram or non-empty `items` for a structured ledger, never both. Use `Technical name｜Explanation` when the source supports a paired metric hierarchy; the renderer splits on the full-width `｜` (U+FF5C).
 - `list`: provide 2–6 visible `items`; do not provide `visual`.
 - `process`: provide 2–6 visible `items`, `visual.kind: "process"`, and exactly one concise visual label per item. The renderer displays both the label and approved item text.
 - `conclusion`: use a `rails` synthesis visual; do not provide `items`. For a two-rail primary/explanation hierarchy, provide four labels in this order: primary one, description one, primary two, description two.
@@ -83,26 +83,20 @@ The page-type contract is closed: no field may be accepted and then omitted from
 
 - Keep `eyebrow` short, structural, and uppercase when Latin.
 - Keep titles readable in two to four lines at 1080px width.
-- Prefer 12–24 CJK characters for titles; hard limit: 36 CJK-equivalent characters.
-- Prefer 35–70 CJK characters for body copy; hard limit: 90 CJK-equivalent characters.
+- Title hard limit: 36 CJK-equivalent characters.
+- Body hard limit: 90 CJK-equivalent characters.
 - Keep eyebrows at 32 CJK-equivalent characters or fewer.
 - Keep `items` to six or fewer.
-- Prefer 6–18 CJK characters per item; hard limit: 32 CJK-equivalent characters.
+- Item hard limit: 32 CJK-equivalent characters.
 - Keep each process or visual label concise enough to read inside a diagram.
 - Keep every visual label at 24 CJK-equivalent characters or fewer.
 - Make `highlight` an exact substring of `title`.
 - Keep captions within 2,200 characters for Instagram and 3,000 for LinkedIn.
-- Do not include image paths, screenshots, attachments, photos, URLs, or HTML.
+- Visible copy uses plain text without image paths, screenshots, attachments, photos, URLs, or HTML. Preserve the complete original input in `sourceText`, including any literal source URLs.
 - Do not include a CTA slide type.
 
 The validator counts CJK and full-width glyphs as two display units and Latin glyphs as one. The hard limits above therefore equal 72 title units, 180 body units, 64 item units, 64 eyebrow units, and 48 visual-label units.
 
-## Validation
+## Validation limits
 
-Run before scaffolding a preview:
-
-```powershell
-node "<skill-dir>\scripts\validate-deck.mjs" "<path-to-deck.json>"
-```
-
-Treat every validation error as blocking. Any visible copy edit invalidates the prior approval; regenerate the formatted draft and return to the user for approval again.
+Resolve validation errors before presenting the draft or scaffolding. The validator checks field constraints and whether numeric tokens occur in `sourceText`; it cannot verify the meaning of a claim or the relationship between a number and its context. Review factual fidelity against the source even when validation passes.
