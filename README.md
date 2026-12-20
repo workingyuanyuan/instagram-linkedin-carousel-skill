@@ -7,8 +7,8 @@ An agent skill that turns long-form text into approved Instagram carousels and L
 - Adapts the narrative for Instagram or LinkedIn while keeping one visual system.
 - Requires copy review and explicit approval before rendering; scaffolding a preview refuses copy that changed after approval.
 - Draws five page types in HTML and CSS: Cover, Editorial, Process, List and Conclusion.
-- Follows a flat, editorial design: warm dark or light page, one orange-brown accent for lines only, serif titles, sans-serif reading text no smaller than 40px (labels 32px) at 1080px, and no text on a slide that is not in the approved copy.
-- Checks every export in the browser: copy inventory, overflow, type size, contrast and background flatness in both themes.
+- Follows the Kage design language: black base with warm light leaking in from the edges, film grain over every frame, serif titles and body, one orange-brown accent for highlights and lines, reading text no smaller than 40px (labels 32px) at 1080px, and no text on a slide that is not in the approved copy.
+- Checks every export in the browser: copy inventory, overflow, type size and contrast against the real background in both themes, plus Kage's background measurements (leak composition, grain strength, dark reading column) on dark slides and grain and even lighting on paper.
 - Exports PNG (one 1080 × 1350 file per slide) and PDF.
 
 ## Showcase
@@ -37,11 +37,11 @@ The visual system, page types and limits are identical across languages; only th
 |---|---|
 | ![List page in Chinese](assets/showcase/list-zh.png) | ![Conclusion page in Chinese](assets/showcase/conclusion-zh.png) |
 
-### Light theme
+### Paper theme
 
-The light theme shares every size and position with the dark one; only the colours change.
+The paper theme shares every size and position with the dark one; it swaps the black base and light leaks for a paper surface with multiply grain.
 
-![List page, light theme](assets/showcase/list-light.png)
+![List page, paper theme](assets/showcase/list-light.png)
 
 ## Use
 

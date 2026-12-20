@@ -48,7 +48,7 @@ async function start() {
     <div class="toolbar">
       <div role="group" aria-label="Theme">
         ${themeButton("dark", "Dark", theme)}
-        ${themeButton("light", "Light", theme)}
+        ${themeButton("light", "Paper", theme)}
       </div>
       <button type="button" class="export-button" data-export="png">匯出 PNG</button>
       <button type="button" class="export-button" data-export="pdf">匯出 PDF</button>

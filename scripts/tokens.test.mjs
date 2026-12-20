@@ -30,28 +30,24 @@ function contrast(a, b) {
   return (high + 0.05) / (low + 0.05);
 }
 
-function hue(hex) {
-  const [r, g, b] = channels(hex);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  if (max === min) return null;
-  const h = max === r ? ((g - b) / (max - min)) % 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4;
-  return (h * 60 + 360) % 360;
-}
-
 for (const name of ["dark", "light"]) {
-  test(`${name} theme meets contrast and hue rules`, () => {
+  test(`${name} theme meets contrast rules`, () => {
     const tokens = theme(name);
     for (const text of ["text", "text-muted"]) {
-      assert.ok(contrast(tokens[text], tokens["bg-page"]) >= 4.5, `${text} on bg-page`);
+      assert.ok(contrast(tokens[text], tokens["bg-nominal"]) >= 4.5, `${text} on bg-nominal`);
     }
-    assert.ok(contrast(tokens["accent-line"], tokens["bg-page"]) >= 3, "accent-line on bg-page");
-    // DESIGN.md asks for 15–35°, yet its own light bg-page (#f0e8da) sits at 38°;
-    // accept its tokens and keep backgrounds warm and out of the olive 60–90° band.
-    const pageHue = hue(tokens["bg-page"]);
-    assert.ok(pageHue >= 15 && pageHue <= 40, `bg-page hue ${pageHue}`);
+    // Accent text only appears in titles (large text).
+    assert.ok(contrast(tokens["text-accent"], tokens["bg-nominal"]) >= 3, "text-accent on bg-nominal");
+    assert.ok(contrast(tokens["accent-line"], tokens["bg-nominal"]) >= 3, "accent-line on bg-nominal");
   });
 }
+
+test("dark theme paints pure black and lets grain build the page colour", () => {
+  // Kage invariant 1: background-global (#0d0d0d) is the composite, not a paint colour.
+  assert.equal(theme("dark").base, "#000000");
+  assert.match(css, /\.slide-grain\s*{[^}]*opacity:\s*var\(--grain-opacity\)/);
+  assert.match(css, /\[data-theme="dark"\]\s*{[^}]*--grain-opacity:\s*0\.1;[^}]*--grain-blend:\s*normal;/);
+});
 
 test("both themes define the same tokens", () => {
   assert.deepEqual(Object.keys(theme("dark")).sort(), Object.keys(theme("light")).sort());

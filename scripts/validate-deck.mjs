@@ -68,15 +68,39 @@ const SLIDE = { width: 904, height: 1166, zoneGap: 30, stackGap: 18 };
 const SIZE = { label: 32, body: 40, terminal: 36, title: 58, coverTitle: 68 };
 
 // Greedy line breaking: CJK characters break anywhere at exact 1em advances
-// (plus title tracking), except that closing punctuation stays on the line
-// before; Latin words get a width margin and wrap at spaces.
+// plus tracking, except that closing punctuation stays on the line before;
+// Latin words get a width margin and wrap at spaces. Titles and body are
+// serif, labels sans; `tracking` is the CSS letter-spacing in em.
 const NO_LINE_START = /[，。、；：？！」』）》〉】〕…—,.;:?!)\]}]/u;
+const LATIN_EM = {
+  serif: { space: 0.26, upper: 0.72, other: 0.56 },
+  sans: { space: 0.26, upper: 0.68, other: 0.54 }
+};
+// Tracking and body leading follow the deck language, as the renderer sets
+// `lang` once per deck (zh-Hant when any title or body has CJK) and switches
+// them with :lang(en).
+const TYPE = {
+  title: { family: "serif", tracking: { zh: 0.04, en: 0.01 }, lineHeight: 1.18 },
+  body: { family: "serif", tracking: { zh: 0, en: 0 }, lineHeight: { zh: 1.85, en: 1.7 } },
+  row: { family: "serif", tracking: { zh: 0, en: 0 } },
+  label: { family: "sans", tracking: { zh: 0.02, en: 0.02 } },
+  eyebrow: { family: "sans", tracking: { zh: 0.08, en: 0.16 }, indent: 78 }
+};
 
-function charEm(character, cjkEm) {
-  if (CJK_OR_FULL_WIDTH.test(character)) return cjkEm;
-  if (character === " ") return 0.26 * 1.06;
-  if (/[A-Z]/.test(character)) return 0.68 * 1.06;
-  return 0.54 * 1.06;
+/** The renderer's language rule: zh when any title or body contains CJK. */
+export function deckLanguage(slides) {
+  const copy = (Array.isArray(slides) ? slides : [slides])
+    .map((slide) => `${slide?.title ?? ""}${slide?.body ?? ""}`)
+    .join("");
+  return CJK_OR_FULL_WIDTH.test(copy) ? "zh" : "en";
+}
+
+function charEm(character, style, lang) {
+  const tracking = style.tracking[lang];
+  if (CJK_OR_FULL_WIDTH.test(character)) return 1 + tracking;
+  const widths = LATIN_EM[style.family];
+  const em = character === " " ? widths.space : /[A-Z]/.test(character) ? widths.upper : widths.other;
+  return em * 1.06 + tracking;
 }
 
 function tokens(value) {
@@ -88,11 +112,12 @@ function tokens(value) {
   return result;
 }
 
-function lineCount(value, fontSize, width, cjkEm) {
+function lineCount(value, fontSize, width, style, lang) {
   let lines = 1;
   let used = 0;
   for (const token of tokens(value)) {
-    const tokenWidth = [...token].reduce((sum, character) => sum + charEm(character, cjkEm), 0) * fontSize;
+    const tokenWidth =
+      [...token].reduce((sum, character) => sum + charEm(character, style, lang), 0) * fontSize;
     if (used + tokenWidth - (token.endsWith(" ") ? 0.28 * fontSize : 0) <= width + 0.5) {
       used += tokenWidth;
     } else if (tokenWidth <= width) {
@@ -108,9 +133,10 @@ function lineCount(value, fontSize, width, cjkEm) {
   return lines;
 }
 
-function textHeight(value, fontSize, lineHeight, width, cjkEm = 1) {
+function textHeight(value, fontSize, lineHeight, width, style = TYPE.row, lang = "zh") {
   if (typeof value !== "string" || !value) return 0;
-  return lineCount(value, fontSize, width, cjkEm) * fontSize * lineHeight;
+  const leading = typeof lineHeight === "object" ? lineHeight[lang] : lineHeight;
+  return lineCount(value, fontSize, width - (style.indent ?? 0), style, lang) * fontSize * leading;
 }
 
 function splitPair(item) {
@@ -150,33 +176,33 @@ function lowerFieldHeight(slide) {
     const stepItems = slide.type === "process" ? items : [];
     return sum(labels.map((label, index) =>
       stepItems[index]
-        ? textHeight(label, SIZE.label, 1.3, width - 76) + 6 + textHeight(stepItems[index], SIZE.body, 1.4, width - 76)
-        : textHeight(label, SIZE.body, 1.05, width - 76)
+        ? textHeight(label, SIZE.label, 1.3, width - 76, TYPE.label) + 6 + textHeight(stepItems[index], SIZE.body, 1.4, width - 76)
+        : textHeight(label, SIZE.body, 1.05, width - 76, TYPE.label)
     )) + 40 * Math.max(0, labels.length - 1);
   }
   if (slide.visual?.kind === "rails") {
     const groups = railGroups(labels);
     return sum(groups.map(({ primary, description }) =>
-      (description ? textHeight(primary, SIZE.label, 1.3, width) : textHeight(primary, SIZE.body, 1.3, width)) +
+      (description ? textHeight(primary, SIZE.label, 1.3, width, TYPE.label) : textHeight(primary, SIZE.body, 1.3, width, TYPE.label)) +
         18 + (description ? 14 + textHeight(description, SIZE.body, 1.4, width) : 0)
     )) + 44 * Math.max(0, groups.length - 1);
   }
   if (slide.visual?.kind === "switchboard") {
-    const terminals = sum(labels.map((label) => textHeight(label, SIZE.terminal, 1.3, 400) + 28));
+    const terminals = sum(labels.map((label) => textHeight(label, SIZE.terminal, 1.3, 400, TYPE.label) + 28));
     return Math.max(terminals, 260);
   }
   return 0;
 }
 
-export function estimatedOverflow(slide) {
+export function estimatedOverflow(slide, lang = deckLanguage(slide)) {
   if (!slide || typeof slide !== "object") return 0;
   const { width, height, zoneGap, stackGap } = SLIDE;
   const titleSize = slide.type === "cover" ? SIZE.coverTitle : SIZE.title;
-  const body = textHeight(slide.body, SIZE.body, 1.6, width);
+  const body = textHeight(slide.body, SIZE.body, TYPE.body.lineHeight, width, TYPE.body, lang);
   const copy =
-    textHeight(slide.eyebrow, SIZE.label, 1.3, width) +
+    textHeight(slide.eyebrow, SIZE.label, 1.3, width, TYPE.eyebrow, lang) +
     stackGap +
-    textHeight(slide.title, titleSize, 1.22, width, 1.02);
+    textHeight(slide.title, titleSize, TYPE.title.lineHeight, width, TYPE.title, lang);
   const bodyBlock = body ? stackGap + body : 0;
   const note = slide.type === "conclusion" && body ? zoneGap + 2 + bodyBlock : 0;
   const used =
@@ -236,6 +262,7 @@ export function validateDeck(deck) {
   }
 
   const slideIds = [];
+  const lang = deckLanguage(deck.slides);
   deck.slides.forEach((slide, index) => {
     const label = `slides[${index}]`;
     if (!slide || typeof slide !== "object" || Array.isArray(slide)) {
@@ -403,7 +430,7 @@ export function validateDeck(deck) {
         `${label} editorial requires visual or non-empty items for its lower visual field.`
       );
     }
-    const overflow = estimatedOverflow(slide);
+    const overflow = estimatedOverflow(slide, lang);
     if (overflow > 0) {
       errors.push(
         `${label} is about ${Math.ceil(overflow)}px taller than the slide at the smallest allowed type; shorten or split its copy.`

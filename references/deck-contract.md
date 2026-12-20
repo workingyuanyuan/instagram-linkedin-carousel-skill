@@ -15,7 +15,7 @@
 ```
 
 - `platform`: `instagram` (4–10 slides, caption ≤ 2,200 characters) or `linkedin` (4–14 slides, post ≤ 3,000 characters).
-- `surface`: `dark` (the default when omitted) or `light`. Older decks may say `paper` for `light` and carry a `grain` field; both are accepted and grain is ignored.
+- `surface`: `dark` (the default when omitted) or `light` (paper). Older decks may say `paper` for `light` and carry a `grain` field; both are accepted, and grain is ignored because its strength is fixed.
 
 ## Slides
 
@@ -32,7 +32,7 @@
 }
 ```
 
-`highlight` must be an exact substring of `title`; it is set in a heavier weight. Visible copy is plain text: no image paths, screenshots, URLs or HTML.
+`highlight` must be an exact substring of `title`; it is set in the orange accent colour. Visible copy is plain text: no image paths, screenshots, URLs or HTML.
 
 Every field a slide accepts is shown, unknown fields are rejected, and the renderer adds no text of its own (no page numbers, indices or captions). Each type has a closed shape:
 

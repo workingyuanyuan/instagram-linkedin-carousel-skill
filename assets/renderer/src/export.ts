@@ -1,4 +1,4 @@
-import { toPng } from "html-to-image";
+import { getFontEmbedCSS, toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
 import { inlineSvgComputedStyles } from "./inline-svg-styles.js";
 import type { Slide } from "./types";
@@ -6,8 +6,19 @@ import type { Slide } from "./types";
 export const WIDTH = 1080;
 export const HEIGHT = 1350;
 
-export async function captureSlide(slide: HTMLElement) {
+// Embedding the CJK web fonts is the slow part of a capture; every slide uses
+// the same two families, so build that CSS once.
+let fontCss: Promise<string> | undefined;
+
+/** Renders one slide to a 1080×1350 PNG data URL; `skipFonts` for text-free captures. */
+export async function captureSlide(slide: HTMLElement, { skipFonts = false } = {}) {
   await document.fonts?.ready;
+  if (!skipFonts) {
+    fontCss ??= getFontEmbedCSS(slide).catch((error) => {
+      fontCss = undefined;
+      throw error;
+    });
+  }
   await new Promise<void>((resolve) =>
     requestAnimationFrame(() => resolve())
   );
@@ -19,6 +30,8 @@ export async function captureSlide(slide: HTMLElement) {
       height: HEIGHT,
       pixelRatio: 1,
       cacheBust: true,
+      skipFonts,
+      fontEmbedCSS: skipFonts ? undefined : await fontCss,
       backgroundColor: getComputedStyle(slide).backgroundColor,
       style: {
         width: `${WIDTH}px`,

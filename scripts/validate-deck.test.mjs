@@ -319,3 +319,17 @@ test("accepts a deck without surface and a CJK list that fills each line exactly
   };
   assert.deepEqual(validateDeck(deck), []);
 });
+
+test("estimates a Latin body in a Chinese deck at the Chinese leading", async () => {
+  const { estimatedOverflow, deckLanguage } = await import("./validate-deck.mjs");
+  const slide = {
+    id: "02",
+    type: "editorial",
+    eyebrow: "NOTE",
+    title: "Claude Code",
+    body: "A Latin body line that wraps across several lines of the slide at forty pixels.",
+    items: ["One｜Two"]
+  };
+  assert.equal(deckLanguage([slide, { title: "中文標題" }]), "zh");
+  assert.ok(estimatedOverflow(slide, "zh") > estimatedOverflow(slide, "en"));
+});

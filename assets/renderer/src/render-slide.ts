@@ -55,6 +55,7 @@ export function renderSlide(slide: Slide) {
   return `
     <article class="slide slide--${slide.type}" data-type="${slide.type}"
       aria-labelledby="slide-title-${escapeHtml(slide.id)}">
+      <div class="slide-grain" aria-hidden="true"></div>
       <div class="slide-content">
         <header class="slide-copy" data-zone="copy">
           ${copy("p", "eyebrow", slide.eyebrow)}

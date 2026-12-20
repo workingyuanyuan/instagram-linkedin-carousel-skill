@@ -19,7 +19,7 @@ const BUILD_ONLY_DIRECTORIES = new Set(["dist", "node_modules"]);
 // Marks a directory as a working copy of this renderer version, so --update
 // never writes into an unrelated project or an incompatible older copy.
 const MARKER = ".carousel-working-copy.json";
-const RENDERER_VERSION = 2;
+const RENDERER_VERSION = 3;
 
 export async function resolveRendererPath(skillRoot = SKILL_ROOT) {
   const candidates = [
