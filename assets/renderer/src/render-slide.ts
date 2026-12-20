@@ -1,179 +1,99 @@
 import type { Slide } from "./types.ts";
-import { layoutMetadata } from "./layout.ts";
-import { escapeHtml, renderVisual } from "./visuals.ts";
+import { copy, escapeHtml, railGroups, renderVisual, splitPair } from "./visuals.ts";
 
-function highlightedTitle(slide: Slide) {
-  const title = slide.title;
+function title(slide: Slide) {
+  const text = slide.title;
   const highlight = slide.highlight?.trim();
-  if (!highlight || !title.includes(highlight)) return escapeHtml(title);
-
-  const start = title.indexOf(highlight);
-  const before = title.slice(0, start);
-  const after = title.slice(start + highlight.length);
-  return `${escapeHtml(before)}<mark>${escapeHtml(highlight)}</mark>${escapeHtml(after)}`;
+  const start = highlight ? text.indexOf(highlight) : -1;
+  const inner =
+    start < 0 || !highlight
+      ? escapeHtml(text)
+      : `${escapeHtml(text.slice(0, start))}<strong>${escapeHtml(highlight)}</strong>${escapeHtml(
+          text.slice(start + highlight.length)
+        )}`;
+  return `<h2 class="title" id="slide-title-${escapeHtml(slide.id)}" data-copy>${inner}</h2>`;
 }
 
-function chrome(slide: Slide, total: number) {
+function ledger(slide: Slide) {
   return `
-    <header class="slide-chrome slide-chrome--top">
-      <span>${escapeHtml(slide.eyebrow)}</span>
-      <span>${escapeHtml(slide.id)} / ${String(total).padStart(2, "0")}</span>
-    </header>
-    <footer class="slide-chrome slide-chrome--bottom">
-      <span>ARCHIVAL CAROUSEL / APPROVED COPY</span>
-    </footer>
-    <div class="route-spine" aria-hidden="true"><i></i><i></i><i></i></div>
-  `;
-}
-
-function sectionLabel(slide: Slide) {
-  return `<p class="section-label">${escapeHtml(slide.eyebrow)}</p>`;
-}
-
-function body(slide: Slide, className = "slide-body") {
-  return slide.body
-    ? `<p class="${className}">${escapeHtml(slide.body)}</p>`
-    : "";
-}
-
-function renderedItemAttributes(item: string) {
-  return `data-rendered-item="true" data-source-text="${escapeHtml(item)}"`;
-}
-
-function splitEditorialItem(item: string) {
-  const divider = item.indexOf("｜");
-  if (divider < 0) return { name: item, description: "" };
-
-  return {
-    name: item.slice(0, divider).trim(),
-    description: item.slice(divider + 1).trim()
-  };
-}
-
-function editorialItems(slide: Slide) {
-  return `
-    <ol class="metric-ledger">
+    <ul class="ledger" data-visual="ledger">
       ${(slide.items ?? [])
-        .map((item, index) => {
-          const { name, description } = splitEditorialItem(item);
+        .map((item) => {
+          const { name, description } = splitPair(item);
           return `
-            <li>
-              <span class="metric-number">${String(index + 1).padStart(2, "0")}</span>
-              <strong class="metric-copy${description ? "" : " metric-copy--unpaired"}"
-                ${renderedItemAttributes(item)}>
-                <span class="metric-name">${escapeHtml(name)}</span>
-                ${
-                  description
-                    ? `<span class="metric-description">${escapeHtml(description)}</span>`
-                    : ""
-                }
-              </strong>
-              <span class="metric-scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <li class="ledger-row${description ? "" : " ledger-row--single"}">
+              ${copy("span", "ledger-name", name)}
+              ${description ? copy("span", "ledger-description", description) : ""}
             </li>
           `;
         })
         .join("")}
-    </ol>
-  `;
-}
-
-function editorialVisual(slide: Slide) {
-  if (slide.visual) return renderVisual(slide);
-  return editorialItems(slide);
-}
-
-function listItems(slide: Slide) {
-  return `
-    <ol class="scope-list">
-      ${(slide.items ?? [])
-        .map(
-          (item, index) => `
-            <li>
-              <span>${String(index + 1).padStart(2, "0")}</span>
-              <strong ${renderedItemAttributes(item)}>${escapeHtml(item)}</strong>
-            </li>
-          `
-        )
-        .join("")}
-    </ol>
-  `;
-}
-
-function cover(slide: Slide) {
-  return `
-    <div class="cover-copy" data-zone="copy">
-      ${sectionLabel(slide)}
-      <h2 id="slide-title-${escapeHtml(slide.id)}">${highlightedTitle(slide)}</h2>
-      ${body(slide, "slide-deck")}
-    </div>
-    <div class="cover-visual" data-zone="visual">${renderVisual(slide)}</div>
-  `;
-}
-
-function editorial(slide: Slide) {
-  return `
-    <div class="editorial-copy" data-zone="copy">
-      ${sectionLabel(slide)}
-      <h2 id="slide-title-${escapeHtml(slide.id)}">${highlightedTitle(slide)}</h2>
-      ${body(slide)}
-    </div>
-    <div class="editorial-visual" data-zone="visual">${editorialVisual(slide)}</div>
-  `;
-}
-
-function process(slide: Slide) {
-  return `
-    <div class="process-copy" data-zone="copy">
-      ${sectionLabel(slide)}
-      <h2 id="slide-title-${escapeHtml(slide.id)}">${highlightedTitle(slide)}</h2>
-      ${body(slide)}
-    </div>
-    <div class="process-visual" data-zone="visual">${renderVisual(slide)}</div>
+    </ul>
   `;
 }
 
 function list(slide: Slide) {
   return `
-    <div class="list-copy" data-zone="copy">
-      ${sectionLabel(slide)}
-      <h2 id="slide-title-${escapeHtml(slide.id)}">${highlightedTitle(slide)}</h2>
-      ${body(slide, "margin-note")}
-    </div>
-    <div class="list-visual" data-zone="visual">${listItems(slide)}</div>
+    <ul class="marker-list" data-visual="list">
+      ${(slide.items ?? [])
+        .map((item) => `<li class="marker-item">${copy("span", "marker-text", item)}</li>`)
+        .join("")}
+    </ul>
   `;
 }
 
-function conclusion(slide: Slide) {
-  return `
-    <div class="conclusion-copy" data-zone="copy">
-      ${sectionLabel(slide)}
-      <h2 id="slide-title-${escapeHtml(slide.id)}">${highlightedTitle(slide)}</h2>
-    </div>
-    <div class="conclusion-visual" data-zone="visual">
-      ${renderVisual(slide)}
-      ${body(slide, "conclusion-note")}
-    </div>
-  `;
+function lowerField(slide: Slide) {
+  if (slide.type === "list") return list(slide);
+  if (slide.type === "editorial" && !slide.visual) return ledger(slide);
+  return renderVisual(slide);
 }
 
-export function renderSlide(slide: Slide, total: number) {
-  const layout = layoutMetadata(slide);
-  const content = {
-    cover,
-    editorial,
-    list,
-    process,
-    conclusion
-  }[slide.type](slide);
+export function renderSlide(slide: Slide) {
+  const body = slide.body ? copy("p", "body", slide.body) : "";
+  const bodyInCopy = slide.type !== "conclusion";
 
   return `
     <article class="slide slide--${slide.type}" data-type="${slide.type}"
-      data-density="${layout.density}" data-item-count="${layout.itemCount}"
-      data-item-density="${layout.itemDensity}" style="--item-count: ${Math.max(1, layout.itemCount)}"
       aria-labelledby="slide-title-${escapeHtml(slide.id)}">
-      ${chrome(slide, total)}
-      <div class="slide-grain" aria-hidden="true"></div>
-      <section class="slide-content">${content}</section>
+      <div class="slide-content">
+        <header class="slide-copy" data-zone="copy">
+          ${copy("p", "eyebrow", slide.eyebrow)}
+          ${title(slide)}
+          ${bodyInCopy ? body : ""}
+        </header>
+        <div class="slide-visual" data-zone="visual">${lowerField(slide)}</div>
+        ${bodyInCopy ? "" : `<footer class="slide-note">${body}</footer>`}
+      </div>
     </article>
   `;
+}
+
+/** The approved strings a slide must show, in reading order, and nothing else. */
+export function expectedCopy(slide: Slide) {
+  const strings = [slide.eyebrow, slide.title];
+  const body = slide.body ? [slide.body] : [];
+  if (slide.type !== "conclusion") strings.push(...body);
+
+  if (slide.type === "list") {
+    strings.push(...(slide.items ?? []));
+  } else if (slide.type === "editorial" && !slide.visual) {
+    for (const item of slide.items ?? []) {
+      const { name, description } = splitPair(item);
+      strings.push(name, ...(description ? [description] : []));
+    }
+  } else if (slide.visual?.kind === "process") {
+    const items = slide.type === "process" ? slide.items ?? [] : [];
+    slide.visual.labels.forEach((label, index) => {
+      strings.push(label, ...(items[index] ? [items[index]] : []));
+    });
+  } else if (slide.visual?.kind === "rails") {
+    for (const { primary, description } of railGroups(slide.visual.labels)) {
+      strings.push(primary, ...(description ? [description] : []));
+    }
+  } else if (slide.visual) {
+    strings.push(...slide.visual.labels);
+  }
+
+  if (slide.type === "conclusion") strings.push(...body);
+  return strings;
 }

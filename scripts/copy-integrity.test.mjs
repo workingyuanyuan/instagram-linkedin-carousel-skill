@@ -14,7 +14,6 @@ const deck = {
   sourceText: "Route work by capability, cost, and risk.",
   caption: "A visible routing policy makes delegation reviewable.",
   surface: "dark",
-  grain: "standard",
   slides: [
     {
       id: "01",

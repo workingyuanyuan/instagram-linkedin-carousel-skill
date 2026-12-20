@@ -3,8 +3,8 @@ import { jsPDF } from "jspdf";
 import { inlineSvgComputedStyles } from "./inline-svg-styles.js";
 import type { Slide } from "./types";
 
-const WIDTH = 1080;
-const HEIGHT = 1350;
+export const WIDTH = 1080;
+export const HEIGHT = 1350;
 
 export async function captureSlide(slide: HTMLElement) {
   await document.fonts?.ready;
@@ -19,7 +19,7 @@ export async function captureSlide(slide: HTMLElement) {
       height: HEIGHT,
       pixelRatio: 1,
       cacheBust: true,
-      backgroundColor: "#171814",
+      backgroundColor: getComputedStyle(slide).backgroundColor,
       style: {
         width: `${WIDTH}px`,
         height: `${HEIGHT}px`,

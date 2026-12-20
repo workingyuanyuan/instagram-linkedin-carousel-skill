@@ -1,6 +1,5 @@
 export type Platform = "instagram" | "linkedin";
-export type Surface = "dark" | "paper";
-export type Grain = "subtle" | "standard" | "heavy";
+export type Theme = "dark" | "light";
 export type SlideType =
   | "cover"
   | "editorial"
@@ -29,13 +28,11 @@ export interface Deck {
   platform: Platform;
   sourceText: string;
   caption: string;
-  surface: Surface;
-  grain: Grain;
+  /** Defaults to dark; "paper" is the legacy name of "light". */
+  surface?: Theme | "paper";
   slides: Slide[];
 }
 
-export const GRAIN_OPACITY: Record<Grain, number> = {
-  subtle: 0.08,
-  standard: 0.1,
-  heavy: 0.12
-};
+export function deckTheme(deck: Deck): Theme {
+  return deck.surface === "light" || deck.surface === "paper" ? "light" : "dark";
+}

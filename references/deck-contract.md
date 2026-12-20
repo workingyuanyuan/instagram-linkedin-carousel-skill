@@ -1,102 +1,67 @@
-# Deck data contract
+# Deck contract
 
-Read this file before writing the candidate `deck.json`. The candidate deck is the single source of truth for both user review and rendering.
+`deck.json` is the single source for the review draft and the rendered slides. Never write the chat draft separately; print it with `format-draft.mjs`.
 
-## Approval integrity
-
-Never compose the chat review separately from the deck. Validate the candidate, then generate the complete user-facing draft from it:
-
-```powershell
-node "<skill-dir>\scripts\validate-deck.mjs" "<deck.json>"
-node "<skill-dir>\scripts\format-draft.mjs" "<deck.json>"
-```
-
-Paste that output unchanged and request approval when the next step is rendering. After the user explicitly approves it, seal the exact visible copy:
-
-```powershell
-node "<skill-dir>\scripts\approve-copy.mjs" "<deck.json>" "<approval.json>"
-```
-
-`create-carousel.mjs` requires this receipt and rejects any drift in the platform, caption, slide ID, type, eyebrow, title, body, items, highlight, visual kind, or visual labels. Changes to these fields require renewed user review and a new receipt. Surface and grain changes preserve the receipt. The receipt records a digest of copy; create it only when the conversation establishes approval of that exact draft.
-
-## Required top-level fields
+## Top level
 
 ```json
 {
   "platform": "instagram",
-  "sourceText": "Original user-supplied long-form text",
-  "caption": "Platform-specific companion text",
+  "sourceText": "The complete original text, including any literal URLs",
+  "caption": "Companion caption or post",
   "surface": "dark",
-  "grain": "standard",
   "slides": []
 }
 ```
 
-- `platform`: `instagram` or `linkedin`
-- `sourceText`: the complete original text, used for numeric-integrity validation
-- `caption`: approved companion caption/post; no CTA, hashtags, emoji, or slogan ending
-- `surface`: `dark` or `paper`
-- `grain`: `subtle`, `standard`, or `heavy`
-- `slides`: 4–10 for Instagram; 4–14 for LinkedIn
+- `platform`: `instagram` (4–10 slides, caption ≤ 2,200 characters) or `linkedin` (4–14 slides, post ≤ 3,000 characters).
+- `surface`: `dark` (the default when omitted) or `light`. Older decks may say `paper` for `light` and carry a `grain` field; both are accepted and grain is ignored.
 
-## Slide fields
+## Slides
 
 ```json
 {
-  "id": "01",
+  "id": "03",
   "type": "process",
-  "eyebrow": "OPERATION / ROUTING",
+  "eyebrow": "WORKFLOW / ROUTING",
   "title": "把分工寫成系統",
   "highlight": "分工",
-  "body": "Optional supporting paragraph.",
-  "items": ["Step one", "Step two", "Step three"],
-  "visual": {
-    "kind": "process",
-    "labels": ["ASSESS", "DISPATCH", "VERIFY"]
-  }
+  "body": "Optional supporting sentence.",
+  "items": ["Assess the task", "Dispatch it", "Verify the output"],
+  "visual": { "kind": "process", "labels": ["ASSESS", "DISPATCH", "VERIFY"] }
 }
 ```
 
-Allowed `type` values:
+`highlight` must be an exact substring of `title`; it is set in a heavier weight. Visible copy is plain text: no image paths, screenshots, URLs or HTML.
 
-- `cover`
-- `editorial`
-- `list`
-- `process`
-- `conclusion`
+Every field a slide accepts is shown, unknown fields are rejected, and the renderer adds no text of its own (no page numbers, indices or captions). Each type has a closed shape:
 
-Allowed `visual.kind` values:
+| Type | Lower field | Rules |
+|---|---|---|
+| `cover` | `switchboard` visual, 1–4 labels | No `items`. |
+| `editorial` | Either a visual of any kind, or 1–6 `items` as a ledger | Never both. An item `Name｜Explanation` (full-width `｜`, U+FF5C; both sides non-empty) shows the name as the primary line and the explanation below it. |
+| `list` | 2–6 `items` | No `visual`. |
+| `process` | `process` visual with exactly one label per item, 2–6 items | Each step shows its label above its item. |
+| `conclusion` | `rails` visual, 2–4 labels; `body` appears below the rails | No `items`. With 3–4 labels the order is primary 1, explanation 1, primary 2, explanation 2. |
 
-- `switchboard`: a central route matrix with one to four terminal labels
-- `process`: a routed sequence with two to six labels
-- `rails`: two to four labeled horizontal decision or synthesis rails
+Visual kinds: `switchboard` (a hub routed to 1–4 labelled terminals), `process` (a routed sequence of 2–6 steps), `rails` (2–4 labels on equal-length rails; length never encodes a quantity).
 
-The page-type contract is closed: no field may be accepted and then omitted from the rendered raster.
+## Limits
 
-- `cover`: use a `switchboard` visual; do not provide `items`.
-- `editorial`: provide either `visual` for a drawn diagram or non-empty `items` for a structured ledger, never both. Use `Technical name｜Explanation` when the source supports a paired metric hierarchy; the renderer splits on the full-width `｜` (U+FF5C).
-- `list`: provide 2–6 visible `items`; do not provide `visual`.
-- `process`: provide 2–6 visible `items`, `visual.kind: "process"`, and exactly one concise visual label per item. The renderer displays both the label and approved item text.
-- `conclusion`: use a `rails` synthesis visual; do not provide `items`. For a two-rail primary/explanation hierarchy, provide four labels in this order: primary one, description one, primary two, description two.
+The validator counts CJK and full-width characters as two units and other characters as one.
 
-## Content limits
+| Field | Limit |
+|---|---|
+| `title` | 72 units (36 CJK) |
+| `body` | 180 units (90 CJK) |
+| each item | 64 units (32 CJK) |
+| each visual label | 48 units (24 CJK) |
+| `eyebrow` | 48 units (24 CJK); short and structural |
 
-- Keep `eyebrow` short, structural, and uppercase when Latin.
-- Keep titles readable in two to four lines at 1080px width.
-- Title hard limit: 36 CJK-equivalent characters.
-- Body hard limit: 90 CJK-equivalent characters.
-- Keep eyebrows at 32 CJK-equivalent characters or fewer.
-- Keep `items` to six or fewer.
-- Item hard limit: 32 CJK-equivalent characters.
-- Keep each process or visual label concise enough to read inside a diagram.
-- Keep every visual label at 24 CJK-equivalent characters or fewer.
-- Make `highlight` an exact substring of `title`.
-- Keep captions within 2,200 characters for Instagram and 3,000 for LinkedIn.
-- Visible copy uses plain text without image paths, screenshots, attachments, photos, URLs, or HTML. Preserve the complete original input in `sourceText`, including any literal source URLs.
-- Do not include a CTA slide type.
+Fields can each be within limits yet overflow together. The validator estimates every slide's height at the smallest type the renderer allows and rejects slides that would not fit; split or shorten them before review.
 
-The validator counts CJK and full-width glyphs as two display units and Latin glyphs as one. The hard limits above therefore equal 72 title units, 180 body units, 64 item units, 64 eyebrow units, and 48 visual-label units.
+## What validation cannot check
 
-## Validation limits
+`validate-deck.mjs` checks fields, page-type shapes, slide fit, CTA/hashtag/emoji patterns, and that every number in visible copy occurs in `sourceText`. It cannot judge what a claim means or whether a number is used in the right context: review factual fidelity against the source yourself.
 
-Resolve validation errors before presenting the draft or scaffolding. The validator checks field constraints and whether numeric tokens occur in `sourceText`; it cannot verify the meaning of a claim or the relationship between a number and its context. Review factual fidelity against the source even when validation passes.
+`create-carousel.mjs` refuses decks whose platform, caption, slide ids, types, eyebrows, titles, highlights, bodies, items or visual labels differ from the approval receipt. `surface` is not sealed.

@@ -1,38 +1,42 @@
 # Rendering and delivery
 
-Use this reference to build or revise a preview and deliver exports after copy approval. The renderer requires Node.js 20+, npm, and a Chromium-compatible browser on Windows, macOS, or Linux.
+Requires Node.js 20.19+, npm and a Chromium-based browser.
 
-## Build from the approved deck
+## Build the preview
 
-Follow [the deck contract](deck-contract.md) for validation and the approval receipt. Scaffold an empty working directory outside the skill's renderer assets:
+Scaffold an empty working directory from the approved deck, install, and start Vite on a free localhost port:
 
-```powershell
-node "<skill-dir>\scripts\create-carousel.mjs" --deck "<deck.json>" --approval "<approval.json>" --output "<working-directory>"
+```sh
+node <skill-dir>/scripts/create-carousel.mjs --deck deck.json --approval approval.json --output <empty-dir>
+cd <empty-dir> && npm install && npx vite --port <port>
 ```
 
-Install dependencies in that working copy and start Vite on an available localhost port. Keep user content in the working copy; `assets/renderer` is the reusable template. For revisions, use the same reviewed deck as the source of truth and update the working copy's `public/deck.json` only after validating it and checking its receipt with `assertApprovedCopy` from `scripts/copy-integrity.mjs`.
+Keep user content in the working copy; `assets/renderer` is the template. Change the working copy's deck only by rerunning the same command with `--update`: it refuses copy that no longer matches the receipt and directories that are not a current working copy. The browser renders whatever `public/deck.json` holds, so never edit that file by hand.
 
-The default surface is `dark` and grain is `standard`; accept `paper` and the `subtle` or `heavy` grain options. Use the [visual system](visual-system.md) for layout and styling. Diagram labels and item hierarchy must already be part of the approved copy, as specified in the deck contract.
+## Verify
 
-## Verify the actual raster
+Open the preview with `?qa=1` and wait until `<html>` has a `data-qa` attribute (`passed` or `failed`); a ten-slide deck takes about a minute. Failures are listed under **Raster QA** and in the console. It checks that:
 
-Open the preview with `?qa=1`. This mode checks the live DOM and captures every slide in Dark and Paper through the raster path shared by PNG and PDF exports. Wait for `QA raster ready · <pages> pages × 2 surfaces`, then inspect the images in `.qa-raster-preview`.
+- each slide shows exactly its approved copy and no other text, including from CSS pseudo-elements;
+- nothing overflows the slide, vertically or sideways, at the smallest type step;
+- reading text is at least 40px, labels at least 32px, and all text at least 4.5:1 contrast;
+- the page is flat: no background images, shadows, filters, blends or fills behind copy; the raster is 1080×1350 and the bundled fonts loaded.
 
-Check for missing backgrounds, grid or copy masks, SVG strokes and fills, wrong surface colors, fallback fonts, clipped or overflowing text, and grain that obscures reading. Resolve QA failures and relevant console errors before handing off visual output. A successful status checks raster metrics; it does not establish that the text and composition are readable.
+Then look at the rasters, which the QA page shows at phone width (390px), and judge what the checks cannot: reading order, emphasis, balance and whether the drawing helps the argument. An overflow means the copy must be shortened or split, which returns to copy approval; never shrink type below the floor or hide content.
 
-For a content deck, inspect its actual pages; its narrative determines the page types used. For changes to shared renderer styles or drawing logic, also exercise the affected page types and variants with isolated fixtures. A change affecting every page type warrants coverage of all five types in both surfaces. Keep synthetic fixture copy separate from the user's approved deck.
+When changing the renderer itself, run `node --test scripts/*.test.mjs` and the QA page on `scripts/fixtures/five-types.zh.json` and `five-types.en.json`, which cover all five slide types.
 
-Fix layout issues in the working copy while preserving approved copy and the visual system. A visible copy edit returns to the approval process. Rerun affected checks after a fix; broaden verification when the failure or change affects shared behavior. Continue until the requested output passes, or report a concrete blocker if the environment prevents completion.
+## Visual system
 
-## Deliver the requested result
+The renderer follows the Kage Agent First language: a flat warm page (`#121110` dark, `#f0e8da` light), one orange-brown accent used only for lines and nodes, serif titles over sans-serif everything else, no texture, shadows, masks or decoration that carries text. The two themes share every size and position and differ only in colour. Tokens live in `assets/renderer/src/slides.css`; change them there and keep `scripts/tokens.test.mjs` passing.
 
-The toolbar provides Dark/Paper, three grain levels, `匯出 PNG` (Export PNG), and `匯出 PDF` (Export PDF). Both formats remain available for either platform:
+Each slide puts its copy at the top and its drawn field below, which takes the remaining height. The renderer picks the largest of four type steps that fits (short copy gets larger type); reading text never goes below 40px.
 
-- PNG: one 1080×1350 file per page.
-- PDF: the same raster pages in one image-based document.
+## Deliver
 
-For a preview request, provide the verified URL without `qa` and keep the server available so the user can inspect it and use the export controls. For an explicit file-export request, perform the requested export after QA, verify the resulting files and page count, and provide artifact links. Local export does not authorize publishing to a social account.
+The toolbar offers Dark/Light and `匯出 PNG` / `匯出 PDF` (one 1080×1350 PNG per slide, or the same rasters in one PDF) for either platform.
 
-Exports download through the browser; they are not written to the Vite server's working directory. Retrieve the actual download paths using the available browser tools before linking files. If download retrieval is unavailable, provide the verified preview and state the required export action instead of claiming file delivery.
+- Preview request: give the verified URL without `?qa` and keep the server running.
+- File request: export after QA passes, check the files and page count, and link them. Exports download through the browser rather than into the working copy, so find the real download paths with the browser tools; if you cannot, give the verified preview and the export step instead of claiming the files.
 
-Keep working files available for revisions. Stop the temporary server once it is no longer needed for the requested deliverable or the user asks to stop it. Cleanup is a separate action when requested; keep housekeeping instructions out of the final response.
+Local export does not authorize publishing to a social account. Stop the server when it is no longer needed.

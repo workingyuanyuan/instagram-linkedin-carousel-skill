@@ -1,218 +1,313 @@
-import { captureSlide } from "./export";
-import type { Slide, Surface } from "./types";
+import { captureSlide, HEIGHT, WIDTH } from "./export";
+import { expectedCopy } from "./render-slide";
+import type { Slide, Theme } from "./types";
 
-const QA_SURFACES = ["dark", "paper"] as const;
-const EXPECTED_PAGE_TYPES = [
-  "cover",
-  "editorial",
-  "process",
-  "list",
-  "conclusion"
-] as const;
+const THEMES: Theme[] = ["dark", "light"];
+const MIN_LABEL_PX = 32;
+const MIN_BODY_PX = 40;
+// Reading text (sentences) has the 40px floor; titles are larger, labels may be 32px.
+const BODY_CLASSES = ["body", "marker-text", "ledger-name", "ledger-description", "route-item", "rail-description"];
+const MIN_CONTRAST = 4.5;
+const FONT_FAMILIES = ["Noto Serif TC Variable", "Noto Sans TC Variable"];
 
-type RasterMetrics = {
-  meanLuminance: number;
-  luminanceDeviation: number;
-  colorBins: number;
-};
+const normalize = (value: string | null | undefined) =>
+  (value ?? "").replace(/\s+/g, " ").trim();
+const compact = (value: string | null | undefined) =>
+  (value ?? "").replace(/\s+/g, "");
 
-function requireVisualLayer(
-  value: string,
-  expected: string,
-  slideId: string
-) {
-  if (!value.includes(expected)) {
-    throw new Error(`Slide ${slideId} is missing ${expected} in the live DOM`);
-  }
+function rgb(color: string) {
+  const match = color.match(/[\d.]+/g);
+  if (!match || match.length < 3) throw new Error(`Unreadable color ${color}`);
+  return match.slice(0, 3).map(Number) as [number, number, number];
 }
 
-export function assertLiveDomVisualContract(
-  slides: Slide[],
-  elements: HTMLElement[],
-  surface: Surface
-) {
-  const pageTypes = new Set(slides.map((slide) => slide.type));
-  for (const pageType of pageTypes) {
-    if (!EXPECTED_PAGE_TYPES.includes(pageType)) {
-      throw new Error(`Visual QA encountered the unsupported ${pageType} page type`);
-    }
+function luminance([r, g, b]: [number, number, number]) {
+  const linear = (value: number) => {
+    const channel = value / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+}
+
+export function contrastRatio(foreground: string, background: string) {
+  const a = luminance(rgb(foreground));
+  const b = luminance(rgb(background));
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** Width by which the longest word exceeds its line, measured without mid-word breaks. */
+function wordOverflowPx(content: HTMLElement) {
+  content.style.overflowWrap = "normal";
+  const overflow = Math.max(
+    0,
+    ...[...content.querySelectorAll<HTMLElement>("[data-copy]")].map(
+      (node) => node.scrollWidth - node.clientWidth
+    )
+  );
+  content.style.overflowWrap = "";
+  return overflow;
+}
+
+/**
+ * How far (in CSS px) the slide's copy or lower field runs past its box, or a
+ * word past its line. Uses element boxes, not scroll overflow, so inline glyph
+ * boxes taller than the line height do not count as overflow.
+ */
+export function overflowPx(slide: HTMLElement) {
+  const content = slide.querySelector<HTMLElement>(".slide-content");
+  if (!content) return 0;
+  const bottom = content.getBoundingClientRect().bottom;
+  let overflow = Math.max(
+    0,
+    ...[...content.children].map((child) => child.getBoundingClientRect().bottom - bottom),
+    wordOverflowPx(content)
+  );
+  const visual = slide.querySelector<HTMLElement>('[data-zone="visual"]');
+  const field = visual?.firstElementChild as HTMLElement | null;
+  if (visual && field) {
+    const zone = visual.getBoundingClientRect();
+    const rows = [field, ...field.querySelectorAll<HTMLElement>("li, .rail, .switchboard-hub")];
+    // Centred fields spill both ways, so add the spill above and below.
+    const below = Math.max(0, ...rows.map((row) => row.getBoundingClientRect().bottom - zone.bottom));
+    const above = Math.max(0, ...rows.map((row) => zone.top - row.getBoundingClientRect().top));
+    overflow = Math.max(overflow, field.scrollHeight - visual.clientHeight, above + below);
+  }
+  return overflow > 1 ? overflow : 0;
+}
+
+/**
+ * Live-DOM contract for one slide: the visible text is exactly the approved
+ * copy, every string is legible and inside the slide, and no pseudo-element
+ * draws glyphs. Returns failure messages instead of throwing.
+ */
+export function slideContractFailures(slide: Slide, element: HTMLElement) {
+  const failures: string[] = [];
+  const fail = (message: string) => failures.push(`Slide ${slide.id}: ${message}`);
+  const copyNodes = [...element.querySelectorAll<HTMLElement>("[data-copy]")];
+  const rendered = copyNodes.map((node) => normalize(node.textContent));
+  const expected = expectedCopy(slide).map(normalize);
+
+  if (JSON.stringify(rendered) !== JSON.stringify(expected)) {
+    fail(
+      `visible copy differs from approved copy.\n  expected ${JSON.stringify(expected)}\n  rendered ${JSON.stringify(rendered)}`
+    );
+  }
+  if (compact(element.textContent) !== compact(rendered.join(""))) {
+    fail("the slide shows text outside the approved copy fields");
   }
 
-  slides.forEach((slide, index) => {
-    const element = elements[index];
-    const field = getComputedStyle(element, "::before");
-    const grid = getComputedStyle(element, "::after");
-    const grain = element.querySelector<HTMLElement>(".slide-grain");
-    if (!grain) throw new Error(`Slide ${slide.id} is missing its grain layer`);
+  const scale = WIDTH / element.getBoundingClientRect().width;
+  const content = element.querySelector<HTMLElement>(".slide-content");
+  const bounds = content?.getBoundingClientRect();
+  const background = getComputedStyle(element).backgroundColor;
 
-    requireVisualLayer(field.backgroundImage, "radial-gradient", slide.id);
-    requireVisualLayer(field.backgroundImage, "linear-gradient", slide.id);
-    requireVisualLayer(grid.backgroundImage, "repeating-linear-gradient", slide.id);
-    const gridMask = grid.maskImage || grid.webkitMaskImage;
-    if (!gridMask || gridMask === "none") {
-      throw new Error(`Slide ${slide.id} is missing its grid fade mask`);
-    }
-    requireVisualLayer(
-      getComputedStyle(grain).backgroundImage,
-      "data:image/svg+xml",
-      slide.id
+  const overflow = overflowPx(element);
+  if (overflow) {
+    const words = content ? wordOverflowPx(content) : 0;
+    fail(
+      words > 1
+        ? "a word is wider than its line even at the smallest type step and breaks mid-word; shorten it (returns to copy approval)"
+        : `copy overflows the slide by ${Math.ceil(overflow * scale)}px at the smallest type step; shorten or split it (returns to copy approval)`
     );
+  }
 
-    const fieldColor = getComputedStyle(element)
-      .getPropertyValue("--slide-field")
-      .trim()
-      .toLowerCase();
-    const expectedField = surface === "dark" ? "#10110f" : "#e8dfcf";
-    if (fieldColor !== expectedField) {
-      throw new Error(
-        `Slide ${slide.id} resolved ${fieldColor || "no field color"} for ${surface}`
-      );
+  copyNodes.forEach((node, index) => {
+    const style = getComputedStyle(node);
+    const rect = node.getBoundingClientRect();
+    const label = `"${rendered[index].slice(0, 24)}"`;
+    if (
+      style.display === "none" ||
+      style.visibility === "hidden" ||
+      Number(style.opacity) === 0 ||
+      rect.width === 0 ||
+      rect.height === 0
+    ) {
+      fail(`${label} is not visible`);
     }
-
-    const copyMask = element.querySelector<HTMLElement>(
-      ".cover-copy, .editorial-copy, .process-copy, .conclusion-copy"
-    );
-    if (copyMask) {
-      requireVisualLayer(
-        getComputedStyle(copyMask).backgroundImage,
-        "linear-gradient",
-        slide.id
-      );
+    // Element box vertically; glyph boxes horizontally, so text spilling
+    // sideways is caught (inline boxes are taller than the line, so only x).
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const glyphs = [...range.getClientRects()];
+    if (
+      bounds &&
+      (rect.top < bounds.top - 1 ||
+        rect.bottom > bounds.bottom + 1 ||
+        [rect, ...glyphs].some(
+          (box) => box.left < bounds.left - 1 || box.right > bounds.right + 1
+        ))
+    ) {
+      fail(`${label} extends outside the content area`);
+    }
+    const isBody =
+      BODY_CLASSES.some((name) => node.classList.contains(name)) ||
+      (node.classList.contains("route-label") && !node.closest(".route-step")?.querySelector(".route-item"));
+    const floor = isBody ? MIN_BODY_PX : MIN_LABEL_PX;
+    for (const target of [node, ...node.querySelectorAll<HTMLElement>("*")]) {
+      const size = parseFloat(getComputedStyle(target).fontSize) * scale;
+      if (size < floor - 0.5) {
+        fail(`${label} is ${size.toFixed(1)}px; minimum is ${floor}px`);
+      }
+    }
+    const ratio = contrastRatio(style.color, background);
+    if (ratio < MIN_CONTRAST) {
+      fail(`${label} contrast ${ratio.toFixed(2)} is below ${MIN_CONTRAST}`);
     }
   });
+
+  // Flat page: nothing inside the slide may paint images, shadows, filters,
+  // blends or translucency; copy and its containers have no background fill.
+  for (const target of element.querySelectorAll<HTMLElement>(".slide-content, .slide-content *")) {
+    const style = getComputedStyle(target);
+    const effects = [
+      style.backgroundImage !== "none" && "background-image",
+      style.boxShadow !== "none" && "box-shadow",
+      style.textShadow !== "none" && "text-shadow",
+      style.filter !== "none" && "filter",
+      style.backdropFilter && style.backdropFilter !== "none" && "backdrop-filter",
+      style.mixBlendMode !== "normal" && "mix-blend-mode",
+      Number(style.opacity) < 1 && "opacity",
+      style.maskImage && style.maskImage !== "none" && "mask"
+    ].filter(Boolean);
+    if (effects.length) fail(`.${target.getAttribute("class")} uses ${effects.join(", ")}`);
+    const holdsCopy = target.matches("[data-copy]") || !!target.querySelector("[data-copy]");
+    if (holdsCopy && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(style.backgroundColor)) {
+      fail(`.${target.getAttribute("class")} paints a background behind copy`);
+    }
+  }
+
+  for (const target of [element, ...element.querySelectorAll<HTMLElement>("*")]) {
+    for (const pseudo of ["::before", "::after"]) {
+      const value = getComputedStyle(target, pseudo).content;
+      if (!["none", "normal", '""'].includes(value)) {
+        fail(`${pseudo} on .${target.getAttribute("class")} draws content ${value}`);
+      }
+    }
+  }
+
+  return failures;
 }
 
-async function rasterMetrics(
-  dataUrl: string,
-  slideId: string
-): Promise<RasterMetrics> {
+function fontFailures() {
+  const loaded = [...document.fonts].filter((face) => face.status === "loaded");
+  return FONT_FAMILIES.filter(
+    (family) => !loaded.some((face) => face.family.replace(/["']/g, "") === family)
+  ).map((family) => `Font ${family} did not load; the raster would use a fallback`);
+}
+
+async function pixels(dataUrl: string) {
   const image = new Image();
   image.src = dataUrl;
   await image.decode();
-  if (image.naturalWidth !== 1080 || image.naturalHeight !== 1350) {
-    throw new Error(
-      `Slide ${slideId} raster is ${image.naturalWidth} × ${image.naturalHeight}`
-    );
+  if (image.naturalWidth !== WIDTH || image.naturalHeight !== HEIGHT) {
+    throw new Error(`raster is ${image.naturalWidth} × ${image.naturalHeight}`);
   }
-
   const canvas = document.createElement("canvas");
-  canvas.width = 54;
-  canvas.height = 68;
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
   const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) throw new Error("Unable to inspect QA raster pixels");
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-  const luminance: number[] = [];
-  const bins = new Set<string>();
-
-  for (let offset = 0; offset < pixels.length; offset += 4) {
-    const red = pixels[offset];
-    const green = pixels[offset + 1];
-    const blue = pixels[offset + 2];
-    luminance.push(0.2126 * red + 0.7152 * green + 0.0722 * blue);
-    bins.add(`${red >> 4}:${green >> 4}:${blue >> 4}`);
-  }
-
-  const meanLuminance =
-    luminance.reduce((total, value) => total + value, 0) / luminance.length;
-  const variance =
-    luminance.reduce(
-      (total, value) => total + (value - meanLuminance) ** 2,
-      0
-    ) / luminance.length;
-
-  return {
-    meanLuminance,
-    luminanceDeviation: Math.sqrt(variance),
-    colorBins: bins.size
-  };
+  if (!context) throw new Error("unable to read raster pixels");
+  context.drawImage(image, 0, 0);
+  return context.getImageData(0, 0, WIDTH, HEIGHT).data;
 }
 
-export async function assertRasterVisualContract(
-  dataUrl: string,
-  slideId: string
-) {
-  if (!dataUrl.startsWith("data:image/png;base64,")) {
-    throw new Error(`Slide ${slideId} did not produce a PNG raster`);
+const luma = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+/** With the content hidden, every pixel must equal the page colour. */
+async function flatnessFailure(element: HTMLElement, slideId: string) {
+  const content = element.querySelector<HTMLElement>(".slide-content");
+  if (!content) return `Slide ${slideId}: missing content layer`;
+  const [br, bg, bb] = rgb(getComputedStyle(element).backgroundColor);
+  content.style.visibility = "hidden";
+  try {
+    const data = await pixels(await captureSlide(element));
+    for (let offset = 0; offset < data.length; offset += 4) {
+      const [r, g, b] = [data[offset], data[offset + 1], data[offset + 2]];
+      if (
+        Math.abs(luma(r, g, b) - luma(br, bg, bb)) > 1 ||
+        Math.max(Math.abs(r - br), Math.abs(g - bg), Math.abs(b - bb)) > 2
+      ) {
+        const pixel = offset / 4;
+        return `Slide ${slideId}: background is not flat at (${pixel % WIDTH}, ${Math.floor(pixel / WIDTH)})`;
+      }
+    }
+    return "";
+  } finally {
+    content.style.visibility = "";
   }
-  const metrics = await rasterMetrics(dataUrl, slideId);
-  if (metrics.luminanceDeviation < 8 && metrics.colorBins < 20) {
-    throw new Error(
-      `Slide ${slideId} raster lost visual detail ` +
-        `(σ=${metrics.luminanceDeviation.toFixed(1)}, bins=${metrics.colorBins})`
-    );
-  }
-  return metrics;
 }
 
-export async function runVisualRegressionQa(
+async function foregroundFailure(dataUrl: string, element: HTMLElement, slideId: string) {
+  const [br, bg, bb] = rgb(getComputedStyle(element).backgroundColor);
+  const data = await pixels(dataUrl);
+  let inked = 0;
+  for (let offset = 0; offset < data.length; offset += 16) {
+    if (Math.abs(luma(data[offset], data[offset + 1], data[offset + 2]) - luma(br, bg, bb)) > 24) {
+      inked += 1;
+    }
+  }
+  return inked < 400 ? `Slide ${slideId}: raster shows almost no foreground` : "";
+}
+
+export async function runVisualQa(
   root: HTMLElement,
   preview: HTMLElement,
   slides: Slide[],
   elements: HTMLElement[],
-  status: HTMLElement
+  status: HTMLElement,
+  fit: () => Promise<void>
 ) {
-  const qaPreview = document.createElement("section");
-  qaPreview.className = "qa-raster-preview";
-  qaPreview.setAttribute("aria-label", "Actual raster export QA");
-  qaPreview.innerHTML = `
-    <header>
-      <p class="workspace-kicker">LIVE DOM + ACTUAL RASTER / AGENT QA</p>
-      <h2>Dark / Paper visual regression</h2>
-    </header>
-  `;
-  root.append(qaPreview);
+  const failures = fontFailures();
+  const report = document.createElement("section");
+  report.className = "qa-raster-preview";
+  report.setAttribute("aria-label", "Raster QA");
+  report.innerHTML = `<h2>Raster QA</h2>`;
+  root.append(report);
+  const originalTheme = preview.dataset.theme as Theme;
 
-  const darkMetrics = new Map<string, RasterMetrics>();
-  const originalSurface = preview.dataset.surface as Surface;
-
-  for (const surface of QA_SURFACES) {
-    preview.dataset.surface = surface;
-    await new Promise<void>((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-    );
-    assertLiveDomVisualContract(slides, elements, surface);
-
+  for (const theme of THEMES) {
+    preview.dataset.theme = theme;
+    await fit();
     const group = document.createElement("section");
     group.className = "qa-raster-group";
-    group.dataset.surface = surface;
-    group.innerHTML = `
-      <h3>${surface === "dark" ? "Dark" : "Paper"} · live DOM / raster</h3>
-      <div class="qa-raster-grid"></div>
-    `;
-    const grid = group.querySelector<HTMLElement>(".qa-raster-grid");
-    if (!grid) throw new Error("Unable to create QA raster grid");
-    qaPreview.append(group);
+    group.dataset.theme = theme;
+    group.innerHTML = `<h3>${theme} · phone width</h3><div class="qa-raster-grid"></div>`;
+    const grid = group.querySelector<HTMLElement>(".qa-raster-grid")!;
+    report.append(group);
 
     for (const [index, element] of elements.entries()) {
       const slide = slides[index];
-      status.textContent =
-        `正在驗證 ${surface} QA ${index + 1} / ${elements.length}`;
-      const dataUrl = await captureSlide(element);
-      const metrics = await assertRasterVisualContract(dataUrl, slide.id);
-      if (surface === "dark") {
-        darkMetrics.set(slide.id, metrics);
-      } else {
-        const dark = darkMetrics.get(slide.id);
-        if (!dark || metrics.meanLuminance - dark.meanLuminance < 70) {
-          throw new Error(
-            `Slide ${slide.id} raster did not preserve the Paper surface`
-          );
-        }
+      status.textContent = `QA ${theme} ${index + 1} / ${elements.length}`;
+      failures.push(...slideContractFailures(slide, element));
+      try {
+        const dataUrl = await captureSlide(element);
+        const ink = await foregroundFailure(dataUrl, element, slide.id);
+        const flat = await flatnessFailure(element, slide.id);
+        failures.push(...[ink, flat].filter(Boolean).map((message) => `${message} (${theme})`));
+        const image = document.createElement("img");
+        image.src = dataUrl;
+        image.alt = `${theme} raster ${index + 1} / ${elements.length}`;
+        image.dataset.pageType = slide.type;
+        grid.append(image);
+      } catch (error) {
+        failures.push(`Slide ${slide.id} (${theme}): ${error instanceof Error ? error.message : error}`);
       }
-
-      const image = document.createElement("img");
-      image.src = dataUrl;
-      image.alt = `${surface} QA raster ${index + 1} / ${elements.length}`;
-      image.width = 1080;
-      image.height = 1350;
-      image.dataset.pageType = slide.type;
-      grid.append(image);
     }
   }
 
-  preview.dataset.surface = originalSurface;
-  status.textContent =
-    `QA raster ready · ${elements.length} pages × ${QA_SURFACES.length} surfaces`;
-  document.documentElement.dataset.qaReady = "true";
+  preview.dataset.theme = originalTheme;
+  await fit();
+  const unique = [...new Set(failures)];
+  if (unique.length) {
+    const list = document.createElement("pre");
+    list.className = "qa-failures";
+    list.textContent = unique.join("\n");
+    report.prepend(list);
+    status.textContent = `QA failed · ${unique.length} issue(s)`;
+    document.documentElement.dataset.qa = "failed";
+    console.error(unique.join("\n"));
+  } else {
+    status.textContent = `QA passed · ${elements.length} pages × ${THEMES.length} themes`;
+    document.documentElement.dataset.qa = "passed";
+  }
 }

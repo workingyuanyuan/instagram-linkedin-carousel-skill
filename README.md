@@ -1,18 +1,19 @@
 # Instagram-LinkedIn Carousel
 
-A lightweight skill that turns pure-text long-form writing into approved Instagram or LinkedIn carousels.
+An agent skill that turns long-form text into approved Instagram carousels and LinkedIn document posts.
 
 ## What it does
 
-- Adapts the narrative for Instagram or LinkedIn while keeping the visual system consistent.
-- Requires copy review and explicit approval before rendering.
-- Draws five page types with CSS, SVG, Canvas, and JavaScript: Cover, Editorial, Process, List, and Conclusion.
-- Supports Dark or Paper surfaces, three grain levels, and the fixed orange-brown accent palette.
-- Provides both PNG and PDF export from the browser preview.
+- Adapts the narrative for Instagram or LinkedIn while keeping one visual system.
+- Requires copy review and explicit approval before rendering; scaffolding a preview refuses copy that changed after approval.
+- Draws five page types in HTML and CSS: Cover, Editorial, Process, List and Conclusion.
+- Follows a flat, editorial design: warm dark or light page, one orange-brown accent for lines only, serif titles, sans-serif reading text no smaller than 40px (labels 32px) at 1080px, and no text on a slide that is not in the approved copy.
+- Checks every export in the browser: copy inventory, overflow, type size, contrast and background flatness in both themes.
+- Exports PNG (one 1080 × 1350 file per slide) and PDF.
 
 ## Showcase
 
-Every image below is a real 1080 × 1350 export from this skill, produced from `SKILL.md` itself as the source text and rendered after the copy-approval gate.
+Every image below is a real 1080 × 1350 export, rendered from the test decks in `scripts/fixtures` after the copy-approval gate.
 
 ### Five page types
 
@@ -26,7 +27,7 @@ Every image below is a real 1080 × 1350 export from this skill, produced from `
 
 ### The same system in Chinese
 
-The visual system, page types, and limits are identical across languages; only the copy density changes.
+The visual system, page types and limits are identical across languages; only the copy density changes.
 
 | Cover | Editorial | Process |
 |---|---|---|
@@ -35,6 +36,12 @@ The visual system, page types, and limits are identical across languages; only t
 | List | Conclusion |
 |---|---|
 | ![List page in Chinese](assets/showcase/list-zh.png) | ![Conclusion page in Chinese](assets/showcase/conclusion-zh.png) |
+
+### Light theme
+
+The light theme shares every size and position with the dark one; only the colours change.
+
+![List page, light theme](assets/showcase/list-light.png)
 
 ## Use
 
@@ -49,9 +56,9 @@ Brand Voice: ...
 [paste the complete source text]
 ```
 
-Request an outline, a copy draft, a preview, or exported files. Goals and audience can be inferred from the request; Brand Voice is optional. Review the generated slide copy and explicitly approve it before preview or export. The editorial style uses compact, source-faithful text and a concrete closing insight.
+Request an outline, a copy draft, a preview, or exported files. Goals and audience can be inferred from the request; Brand Voice is optional. Review the generated slide copy and explicitly approve it before preview or export.
 
-Requires Node.js 20+, npm, and a Chromium-compatible browser.
+Requires Node.js 20.19+, npm, and a Chromium-based browser. The tests (`node --test scripts/*.test.mjs`) import TypeScript directly and need Node.js 22.18+.
 
 ## Attribution
 

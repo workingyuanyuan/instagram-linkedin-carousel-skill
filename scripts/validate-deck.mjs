@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const ALLOWED_PLATFORMS = new Set(["instagram", "linkedin"]);
-const ALLOWED_SURFACES = new Set(["dark", "paper"]);
-const ALLOWED_GRAIN = new Set(["subtle", "standard", "heavy"]);
+// "paper" is the legacy name of "light"; a legacy "grain" field is ignored.
+const ALLOWED_SURFACES = new Set(["dark", "light", "paper"]);
 const ALLOWED_SLIDE_TYPES = new Set([
   "cover",
   "editorial",
@@ -13,6 +13,8 @@ const ALLOWED_SLIDE_TYPES = new Set([
 ]);
 const ALLOWED_VISUALS = new Set(["switchboard", "process", "rails"]);
 const DISALLOWED_KEYS = /image|screenshot|attachment|photo/i;
+const SLIDE_KEYS = new Set(["id", "type", "eyebrow", "title", "highlight", "body", "items", "visual"]);
+const VISUAL_KEYS = new Set(["kind", "labels"]);
 const HASHTAG = /#[\p{L}\p{N}_]+/u;
 const EMOJI = /\p{Extended_Pictographic}/u;
 const CTA =
@@ -22,7 +24,7 @@ const COPY_LIMITS = {
   body: 180,
   item: 64,
   visualLabel: 48,
-  eyebrow: 64
+  eyebrow: 48
 };
 const CJK_OR_FULL_WIDTH =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\uFF01-\uFF60\uFFE0-\uFFE6]/u;
@@ -44,7 +46,7 @@ function visibleStrings(deck) {
   const values = [deck.caption];
 
   for (const slide of deck.slides ?? []) {
-    values.push(slide.title, slide.highlight, slide.body);
+    values.push(slide.eyebrow, slide.title, slide.highlight, slide.body);
     values.push(...(slide.items ?? []));
     values.push(...(slide.visual?.labels ?? []));
   }
@@ -58,6 +60,128 @@ function numericTokens(value) {
 
 function normalizeNumber(value) {
   return value.replaceAll(",", "").replace(/^0+(?=\d)/, "");
+}
+
+// Height estimate at the renderer's most compact fit step (assets/renderer/src/slides.css).
+// The browser QA measures the real layout; this catches overflow before approval.
+const SLIDE = { width: 904, height: 1166, zoneGap: 30, stackGap: 18 };
+const SIZE = { label: 32, body: 40, terminal: 36, title: 58, coverTitle: 68 };
+
+// Greedy line breaking: CJK characters break anywhere at exact 1em advances
+// (plus title tracking), except that closing punctuation stays on the line
+// before; Latin words get a width margin and wrap at spaces.
+const NO_LINE_START = /[，。、；：？！」』）》〉】〕…—,.;:?!)\]}]/u;
+
+function charEm(character, cjkEm) {
+  if (CJK_OR_FULL_WIDTH.test(character)) return cjkEm;
+  if (character === " ") return 0.26 * 1.06;
+  if (/[A-Z]/.test(character)) return 0.68 * 1.06;
+  return 0.54 * 1.06;
+}
+
+function tokens(value) {
+  const result = [];
+  for (const piece of value.match(/[A-Za-z0-9'’\-]+ ?|\s|./gu) ?? []) {
+    if (result.length && NO_LINE_START.test(piece[0])) result[result.length - 1] += piece;
+    else result.push(piece);
+  }
+  return result;
+}
+
+function lineCount(value, fontSize, width, cjkEm) {
+  let lines = 1;
+  let used = 0;
+  for (const token of tokens(value)) {
+    const tokenWidth = [...token].reduce((sum, character) => sum + charEm(character, cjkEm), 0) * fontSize;
+    if (used + tokenWidth - (token.endsWith(" ") ? 0.28 * fontSize : 0) <= width + 0.5) {
+      used += tokenWidth;
+    } else if (tokenWidth <= width) {
+      lines += 1;
+      used = tokenWidth;
+    } else {
+      // A token wider than the line breaks anywhere (overflow-wrap: anywhere).
+      const total = used + tokenWidth;
+      lines += Math.ceil(total / width) - 1;
+      used = total % width;
+    }
+  }
+  return lines;
+}
+
+function textHeight(value, fontSize, lineHeight, width, cjkEm = 1) {
+  if (typeof value !== "string" || !value) return 0;
+  return lineCount(value, fontSize, width, cjkEm) * fontSize * lineHeight;
+}
+
+function splitPair(item) {
+  const divider = item.indexOf("｜");
+  return divider < 0
+    ? { name: item, description: "" }
+    : { name: item.slice(0, divider).trim(), description: item.slice(divider + 1).trim() };
+}
+
+function railGroups(labels) {
+  if (labels.length < 3) return labels.map((primary) => ({ primary, description: "" }));
+  return [
+    { primary: labels[0], description: labels[1] },
+    { primary: labels[2], description: labels[3] ?? "" }
+  ];
+}
+
+function lowerFieldHeight(slide) {
+  const { width } = SLIDE;
+  const items = Array.isArray(slide.items) ? slide.items.filter((item) => typeof item === "string") : [];
+  const labels = Array.isArray(slide.visual?.labels)
+    ? slide.visual.labels.filter((item) => typeof item === "string")
+    : [];
+  const sum = (values) => values.reduce((total, value) => total + value, 0);
+
+  if (slide.type === "list") {
+    return 2 + sum(items.map((item) => textHeight(item, SIZE.body, 1.4, width - 44) + 38));
+  }
+  if (slide.type === "editorial" && !slide.visual) {
+    return 4 + sum(items.map((item) => {
+      const { name, description } = splitPair(item);
+      return textHeight(name, SIZE.body, 1.35, width) +
+        (description ? 8 + textHeight(description, SIZE.body, 1.4, width) : 0) + 38;
+    }));
+  }
+  if (slide.visual?.kind === "process") {
+    const stepItems = slide.type === "process" ? items : [];
+    return sum(labels.map((label, index) =>
+      stepItems[index]
+        ? textHeight(label, SIZE.label, 1.3, width - 76) + 6 + textHeight(stepItems[index], SIZE.body, 1.4, width - 76)
+        : textHeight(label, SIZE.body, 1.05, width - 76)
+    )) + 40 * Math.max(0, labels.length - 1);
+  }
+  if (slide.visual?.kind === "rails") {
+    const groups = railGroups(labels);
+    return sum(groups.map(({ primary, description }) =>
+      (description ? textHeight(primary, SIZE.label, 1.3, width) : textHeight(primary, SIZE.body, 1.3, width)) +
+        18 + (description ? 14 + textHeight(description, SIZE.body, 1.4, width) : 0)
+    )) + 44 * Math.max(0, groups.length - 1);
+  }
+  if (slide.visual?.kind === "switchboard") {
+    const terminals = sum(labels.map((label) => textHeight(label, SIZE.terminal, 1.3, 400) + 28));
+    return Math.max(terminals, 260);
+  }
+  return 0;
+}
+
+export function estimatedOverflow(slide) {
+  if (!slide || typeof slide !== "object") return 0;
+  const { width, height, zoneGap, stackGap } = SLIDE;
+  const titleSize = slide.type === "cover" ? SIZE.coverTitle : SIZE.title;
+  const body = textHeight(slide.body, SIZE.body, 1.6, width);
+  const copy =
+    textHeight(slide.eyebrow, SIZE.label, 1.3, width) +
+    stackGap +
+    textHeight(slide.title, titleSize, 1.22, width, 1.02);
+  const bodyBlock = body ? stackGap + body : 0;
+  const note = slide.type === "conclusion" && body ? zoneGap + 2 + bodyBlock : 0;
+  const used =
+    copy + (slide.type === "conclusion" ? note : bodyBlock) + zoneGap + lowerFieldHeight(slide);
+  return used - height;
 }
 
 function findDisallowedKeys(value, path = "deck", matches = []) {
@@ -90,11 +214,8 @@ export function validateDeck(deck) {
       errors.push(`caption exceeds the ${captionLimit}-character platform limit.`);
     }
   }
-  if (!ALLOWED_SURFACES.has(deck.surface)) {
-    errors.push("surface must be dark or paper.");
-  }
-  if (!ALLOWED_GRAIN.has(deck.grain)) {
-    errors.push("grain must be subtle, standard, or heavy; it cannot be off.");
+  if (deck.surface !== undefined && !ALLOWED_SURFACES.has(deck.surface)) {
+    errors.push("surface must be dark or light.");
   }
   if (!Array.isArray(deck.slides)) {
     errors.push("slides must be an array.");
@@ -117,6 +238,20 @@ export function validateDeck(deck) {
   const slideIds = [];
   deck.slides.forEach((slide, index) => {
     const label = `slides[${index}]`;
+    if (!slide || typeof slide !== "object" || Array.isArray(slide)) {
+      errors.push(`${label} must be an object.`);
+      return;
+    }
+    const unknownKeys = Object.keys(slide).filter((key) => !SLIDE_KEYS.has(key));
+    if (unknownKeys.length) {
+      errors.push(`${label} has fields the renderer would not show: ${unknownKeys.join(", ")}.`);
+    }
+    if (slide.visual && typeof slide.visual === "object") {
+      const unknownVisual = Object.keys(slide.visual).filter((key) => !VISUAL_KEYS.has(key));
+      if (unknownVisual.length) {
+        errors.push(`${label}.visual has unsupported fields: ${unknownVisual.join(", ")}.`);
+      }
+    }
     if (!ALLOWED_SLIDE_TYPES.has(slide?.type)) {
       errors.push(`${label} has an unsupported slide type.`);
     }
@@ -146,7 +281,7 @@ export function validateDeck(deck) {
     if (
       typeof slide?.highlight === "string" &&
       slide.highlight &&
-      !slide.title?.includes(slide.highlight)
+      !(typeof slide.title === "string" && slide.title.includes(slide.highlight))
     ) {
       errors.push(`${label}.highlight must appear verbatim in its title.`);
     }
@@ -160,6 +295,12 @@ export function validateDeck(deck) {
     for (const item of Array.isArray(slide?.items) ? slide.items : []) {
       if (displayUnits(item) > COPY_LIMITS.item) {
         errors.push(`${label} item exceeds ${COPY_LIMITS.item} display units.`);
+      }
+      if (
+        typeof item === "string" &&
+        (!item.trim() || (item.includes("｜") && item.split("｜").some((part) => !part.trim())))
+      ) {
+        errors.push(`${label} has an empty item or an empty side of "｜".`);
       }
     }
     if (
@@ -182,6 +323,12 @@ export function validateDeck(deck) {
           (visualLabelCount < 1 || visualLabelCount > 4)
         ) {
           errors.push(`${label} switchboard visual requires 1–4 labels.`);
+        }
+        if (
+          slide.visual.kind === "process" &&
+          (visualLabelCount < 2 || visualLabelCount > 6)
+        ) {
+          errors.push(`${label} process visual requires 2–6 labels.`);
         }
         if (
           slide.visual.kind === "rails" &&
@@ -254,6 +401,12 @@ export function validateDeck(deck) {
     ) {
       errors.push(
         `${label} editorial requires visual or non-empty items for its lower visual field.`
+      );
+    }
+    const overflow = estimatedOverflow(slide);
+    if (overflow > 0) {
+      errors.push(
+        `${label} is about ${Math.ceil(overflow)}px taller than the slide at the smallest allowed type; shorten or split its copy.`
       );
     }
   });

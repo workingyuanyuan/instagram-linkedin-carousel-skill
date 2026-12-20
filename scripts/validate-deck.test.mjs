@@ -7,7 +7,6 @@ const validDeck = {
   sourceText: "A clear system routes work through three steps. First assess risk, then dispatch, then verify.",
   caption: "A clear system makes model routing easier to inspect.",
   surface: "dark",
-  grain: "standard",
   slides: [
     {
       id: "01",
@@ -58,14 +57,49 @@ test("accepts a valid pure-text Instagram deck", () => {
 test("rejects unsupported visual settings and slide types", () => {
   const deck = structuredClone(validDeck);
   deck.surface = "white";
-  deck.grain = "off";
   deck.slides[2].type = "image";
 
   const errors = validateDeck(deck);
 
   assert.ok(errors.some((error) => error.includes("surface")));
-  assert.ok(errors.some((error) => error.includes("grain")));
   assert.ok(errors.some((error) => error.includes("slide type")));
+});
+
+test("accepts legacy paper surface and grain fields", () => {
+  const deck = structuredClone(validDeck);
+  deck.surface = "paper";
+  deck.grain = "heavy";
+  assert.deepEqual(validateDeck(deck), []);
+  deck.surface = "light";
+  assert.deepEqual(validateDeck(deck), []);
+});
+
+test("checks eyebrows for CTA and invented numbers", () => {
+  const deck = structuredClone(validDeck);
+  deck.slides[1].eyebrow = "STEP 7 / FOLLOW FOR MORE";
+  const errors = validateDeck(deck);
+  assert.ok(errors.some((error) => error.includes("CTA")));
+  assert.ok(errors.some((error) => error.includes("numeric claim")));
+});
+
+test("rejects process visuals with more labels than the renderer shows", () => {
+  const deck = structuredClone(validDeck);
+  deck.slides[1].visual = { kind: "process", labels: ["A", "B", "C", "D", "E", "F", "G"] };
+  delete deck.slides[1].items;
+  assert.ok(
+    validateDeck(deck).some((error) => error.includes("process visual requires 2–6 labels"))
+  );
+});
+
+test("rejects slides whose combined copy cannot fit at the minimum type size", () => {
+  const deck = structuredClone(validDeck);
+  deck.slides[2].title = "標".repeat(36);
+  deck.slides[2].body = "文".repeat(90);
+  deck.slides[2].items = Array.from({ length: 6 }, () => "項".repeat(32));
+  deck.slides[2].visual.labels = Array.from({ length: 6 }, () => "籤".repeat(24));
+  assert.ok(
+    validateDeck(deck).some((error) => error.includes("taller than the slide"))
+  );
 });
 
 test("rejects CTA, hashtag, emoji, and invented numeric claims", () => {
@@ -248,4 +282,40 @@ test("accepts editorial slides with either a diagram or structured ledger", () =
 
   assert.deepEqual(validateDeck(diagramDeck), []);
   assert.deepEqual(validateDeck(ledgerDeck), []);
+});
+
+test("rejects fields the renderer would silently drop", () => {
+  const deck = structuredClone(validDeck);
+  deck.slides[1].subtitle = "Never shown";
+  deck.slides[0].visual.caption = "Never shown";
+  const errors = validateDeck(deck);
+  assert.ok(errors.some((error) => error.includes("would not show: subtitle")));
+  assert.ok(errors.some((error) => error.includes("unsupported fields: caption")));
+});
+
+test("rejects an empty side of a paired item", () => {
+  const deck = structuredClone(validDeck);
+  deck.slides[1].items[0] = "｜Only a description";
+  assert.ok(validateDeck(deck).some((error) => error.includes("empty side")));
+});
+
+test("returns an error instead of throwing on a non-text title", () => {
+  const deck = structuredClone(validDeck);
+  deck.slides[0].title = 42;
+  assert.ok(validateDeck(deck).some((error) => error.includes("title is required")));
+});
+
+test("accepts a deck without surface and a CJK list that fills each line exactly", () => {
+  const deck = structuredClone(validDeck);
+  delete deck.surface;
+  deck.sourceText += " 審核閘門把逐頁稿與輸出綁在一起";
+  deck.slides[1] = {
+    id: "02",
+    type: "list",
+    eyebrow: "規則",
+    title: "規則",
+    body: "審".repeat(30),
+    items: Array.from({ length: 6 }, () => "核".repeat(21))
+  };
+  assert.deepEqual(validateDeck(deck), []);
 });

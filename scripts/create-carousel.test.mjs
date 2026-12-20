@@ -20,8 +20,7 @@ const deck = {
   platform: "linkedin",
   sourceText: "A routing system has four stages: assess, select, execute, and verify.",
   caption: "A routing system becomes useful when its decision path stays visible.",
-  surface: "paper",
-  grain: "heavy",
+  surface: "light",
   slides: [
     {
       id: "01",
@@ -111,7 +110,7 @@ test("refuses to scaffold an invalid deck", async () => {
   try {
     await writeFile(
       deckPath,
-      JSON.stringify({ ...deck, grain: "off" }),
+      JSON.stringify({ ...deck, surface: "white" }),
       "utf8"
     );
     await writeFile(
@@ -122,7 +121,7 @@ test("refuses to scaffold an invalid deck", async () => {
 
     await assert.rejects(
       createCarousel({ deckPath, approvalPath, outputPath }),
-      /grain must be subtle/
+      /surface must be dark or light/
     );
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -178,6 +177,45 @@ test("finds the renderer in canonical and flattened skill asset layouts", async 
     assert.equal(
       await resolveRendererPath(flatRoot),
       path.join(flatRoot, "assets")
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("updates an existing working copy only with approved copy", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "carousel-update-test-"));
+  const deckPath = path.join(root, "deck.json");
+  const approvalPath = path.join(root, "approval.json");
+  const outputPath = path.join(root, "working-copy");
+
+  try {
+    await writeFile(deckPath, JSON.stringify(deck), "utf8");
+    await writeFile(approvalPath, JSON.stringify(createApprovalReceipt(deck)), "utf8");
+    await createCarousel({ deckPath, approvalPath, outputPath });
+
+    const restyled = { ...deck, surface: "dark" };
+    await writeFile(deckPath, JSON.stringify(restyled), "utf8");
+    await createCarousel({ deckPath, approvalPath, outputPath, update: true });
+    const copiedDeck = JSON.parse(
+      await readFile(path.join(outputPath, "public", "deck.json"), "utf8")
+    );
+    assert.equal(copiedDeck.surface, "dark");
+
+    const unrelated = path.join(root, "unrelated");
+    await mkdir(unrelated);
+    await writeFile(path.join(unrelated, "package.json"), "{}", "utf8");
+    await assert.rejects(
+      createCarousel({ deckPath, approvalPath, outputPath: unrelated, update: true }),
+      /not a carousel working copy/
+    );
+
+    const rewritten = structuredClone(restyled);
+    rewritten.slides[0].body = "A rewritten deck line.";
+    await writeFile(deckPath, JSON.stringify(rewritten), "utf8");
+    await assert.rejects(
+      createCarousel({ deckPath, approvalPath, outputPath, update: true }),
+      /does not match the user-approved draft/
     );
   } finally {
     await rm(root, { recursive: true, force: true });

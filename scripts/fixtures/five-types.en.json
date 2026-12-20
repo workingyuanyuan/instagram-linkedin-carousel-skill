@@ -1,0 +1,104 @@
+{
+  "platform": "instagram",
+  "sourceText": "An approval gate ties the reviewed draft to the export. The workflow has four steps: choose the platform and framework, transform the text into page copy, approve and seal a receipt, then render and verify the raster. The draft is generated from the deck file itself, so reviewed copy and rendered copy cannot drift apart. PNG gives one 4:5 file per page; PDF collects the same pages into one document. Platform only sets pacing and page count. Both formats stay available on either platform. Any copy change needs approval again. Review and render read the same deck.",
+  "caption": "The reviewed draft and the rendered pages come from one file, so approved words cannot change during rendering.",
+  "surface": "light",
+  "slides": [
+    {
+      "id": "01",
+      "type": "cover",
+      "eyebrow": "WORKFLOW / APPROVAL GATE",
+      "title": "One approved draft, from text to export",
+      "highlight": "approved draft",
+      "body": "An approval gate ties the reviewed draft to the export.",
+      "visual": {
+        "kind": "switchboard",
+        "labels": [
+          "Strategy",
+          "Transform",
+          "Approve",
+          "Export"
+        ]
+      }
+    },
+    {
+      "id": "02",
+      "type": "editorial",
+      "eyebrow": "SOURCE / ONE FILE",
+      "title": "Reviewed copy and rendered copy cannot drift apart",
+      "highlight": "cannot drift apart",
+      "body": "The draft is generated from the deck file itself.",
+      "items": [
+        "deck.json｜The one file both review and rendering read",
+        "Receipt｜Seals the copy at the moment of approval",
+        "New review｜Any copy change needs approval again"
+      ]
+    },
+    {
+      "id": "03",
+      "type": "process",
+      "eyebrow": "WORKFLOW / GATED",
+      "title": "Approval is a hard stop",
+      "highlight": "hard stop",
+      "items": [
+        "Choose the platform and framework",
+        "Transform the text into page copy",
+        "Approve and seal a receipt",
+        "Render and verify the raster"
+      ],
+      "visual": {
+        "kind": "process",
+        "labels": [
+          "STRATEGY",
+          "TRANSFORM",
+          "APPROVE",
+          "EXPORT"
+        ]
+      }
+    },
+    {
+      "id": "04",
+      "type": "list",
+      "eyebrow": "FORMATS",
+      "title": "Two formats from the same pages",
+      "highlight": "same pages",
+      "body": "Platform only sets pacing and page count.",
+      "items": [
+        "PNG gives one 4:5 file per page",
+        "PDF collects the same pages into one document",
+        "Both formats stay available on either platform"
+      ]
+    },
+    {
+      "id": "05",
+      "type": "editorial",
+      "eyebrow": "REVIEW / RENDER",
+      "title": "Review and render read the same deck",
+      "highlight": "same deck",
+      "visual": {
+        "kind": "rails",
+        "labels": [
+          "Review",
+          "Render"
+        ]
+      }
+    },
+    {
+      "id": "06",
+      "type": "conclusion",
+      "eyebrow": "OUTPUT",
+      "title": "One approved draft, two export formats",
+      "highlight": "two export formats",
+      "body": "PDF collects the same pages into one document.",
+      "visual": {
+        "kind": "rails",
+        "labels": [
+          "PNG",
+          "One 4:5 file per page",
+          "PDF",
+          "The same pages in one document"
+        ]
+      }
+    }
+  ]
+}

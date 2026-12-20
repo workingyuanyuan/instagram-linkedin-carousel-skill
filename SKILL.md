@@ -1,32 +1,29 @@
 ---
 name: instagram-linkedin-carousel
-description: "Create or revise Instagram carousels and LinkedIn document posts from long-form text, with copy review and an archival-style PNG/PDF renderer."
+description: Turns long-form text into Instagram carousels and LinkedIn document (PDF) posts, with slide-by-slide copy, a user approval gate, and a 1080×1350 PNG/PDF renderer. Use when the user wants to outline, draft, revise, preview or export a carousel, a LinkedIn document post, or swipeable slides from an article, post or notes (輪播, 輪播圖, 圖文懶人包).
 ---
 
 # Instagram-LinkedIn Carousel
 
-Turn source text into a platform-specific narrative and, when requested, an approved browser preview or exported files. Match the deliverable to the request: an outline, copy revision, preview, or export has its own completion point.
+Turn source text into a platform-specific slide narrative and, when asked, a verified preview or exported files. Stop at what was requested: an outline, a copy draft, a preview, or files.
 
-## Input and editorial scope
+## Editorial rules
 
-Use the supplied source text and target platform. Infer goals, audience, and voice from the request where reasonable; ask only for missing information that materially affects the result. For image-only sources, request the relevant text. Use additional context only when the user supplies or designates it for this task.
+- Work from the text the user supplies or designates. For image-only sources, ask for the text. Ask only for missing facts that change the result; infer goals and audience from the request. Goals guide emphasis, audience guides terminology, brand voice guides tone.
+- Keep the source's claims, qualifications and language unless translation is requested. Every number and diagram label must trace to the source.
+- One primary idea per slide, compact substantive copy, and a final slide with a concrete synthesis, boundary or decision rule.
+- No CTAs, engagement bait, hashtags, emoji or slogan endings. Do not explain these exclusions in the deliverable.
 
-Preserve the source's claims, qualifications, and dominant language unless translation is requested. Goals guide emphasis, audience guides terminology, and brand voice guides tone. Keep factual claims and diagram labels traceable to the source.
+## Workflow
 
-The default editorial style uses compact, substantive copy with one primary idea per slide and a source-supported resolution. Exclude CTAs, engagement bait, hashtags, emoji, and slogan endings. These are content rules; do not append an explanation of the exclusions to the deliverable.
+1. **Copy.** Read [platform and narrative guidance](references/instagram-linkedin-platforms.md) for the requested platform. For an outline or a copy-only request, deliver that and stop; the steps below apply when the work goes on to rendering.
+2. **Deck.** Write one candidate `deck.json` following [the deck contract](references/deck-contract.md). It is the single source for review and rendering.
+3. **Review.** Run `node <skill-dir>/scripts/format-draft.mjs deck.json`; it validates the deck and prints the draft. Fix any errors, then show the output unchanged and ask for approval.
+4. **Seal.** After the user explicitly approves that exact draft, run `node <skill-dir>/scripts/approve-copy.mjs deck.json approval.json`. The receipt proves the copy is unchanged, not that the user approved it; create it only after real approval. Reuse a receipt while it still matches. Any change to approved copy needs a new review.
+5. **Render and export.** Follow [rendering and delivery](references/rendering.md): scaffold, run the QA page, inspect the rasters, then hand over the preview or files.
 
-## Choose the relevant guidance
+Theme changes and layout fixes that keep the approved copy need no new approval.
 
-- **Draft or revise copy:** Read the requested platform's section in [platform guidance](references/instagram-linkedin-platforms.md). Consult [narrative frameworks](references/frameworks.md) when choosing or changing the structure.
-- **Prepare a slide-by-slide draft for rendering or review:** Read [the deck contract](references/deck-contract.md) for fields, limits, formatting, and approval commands. Use one candidate `deck.json` as the source of truth for review and rendering.
-- **Build a preview or export approved copy:** Read [rendering and delivery](references/rendering.md). Read [the visual system](references/visual-system.md) when creating, inspecting, or changing visual output.
+## Delivery
 
-## Copy approval and completion
-
-Present the validated slide-by-slide draft directly from `format-draft.mjs`. Obtain explicit approval of that exact copy before creating the renderer working copy, starting its preview server, rendering, or exporting. Record approval with `approve-copy.mjs`; the receipt verifies copy integrity, not user authorization by itself. Reuse an existing approval when it still covers the exact draft. Any change to a sealed field requires review and approval of the revised draft.
-
-Once approved, continue through the requested visual deliverable, raster inspection, and corrections within scope. Layout and surface adjustments that preserve sealed copy do not require another copy approval. If the user requests only an outline or copy edit, deliver that result; use the approval gate when proceeding to rendering.
-
-## Output discipline
-
-Return only the requested final-state content and necessary actions: the draft and its approval request, the verified preview link, or the exported artifact links. Keep constraints, exclusions, and negative instructions internal unless asked. Omit revision history, unchanged or unperformed work, unsolicited alternatives, and cleanup reminders. Use plain, direct language without contrastive framing, canned transitions, invented compound labels, or a concluding summary.
+Return only the current result: the outline or copy, the draft with its approval request, the verified preview URL, or links to the exported files.

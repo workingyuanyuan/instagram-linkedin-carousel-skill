@@ -16,6 +16,10 @@ const SKILL_ROOT = fileURLToPath(
   new URL("../", import.meta.url)
 );
 const BUILD_ONLY_DIRECTORIES = new Set(["dist", "node_modules"]);
+// Marks a directory as a working copy of this renderer version, so --update
+// never writes into an unrelated project or an incompatible older copy.
+const MARKER = ".carousel-working-copy.json";
+const RENDERER_VERSION = 2;
 
 export async function resolveRendererPath(skillRoot = SKILL_ROOT) {
   const candidates = [
@@ -59,7 +63,16 @@ async function ensureSafeOutput(outputPath) {
   }
 }
 
-export async function createCarousel({ deckPath, approvalPath, outputPath }) {
+async function writeDeck(outputPath, deck) {
+  await mkdir(path.join(outputPath, "public"), { recursive: true });
+  await writeFile(
+    path.join(outputPath, "public", "deck.json"),
+    `${JSON.stringify(deck, null, 2)}\n`,
+    "utf8"
+  );
+}
+
+export async function createCarousel({ deckPath, approvalPath, outputPath, update = false }) {
   const resolvedDeck = path.resolve(deckPath);
   if (!approvalPath) {
     throw new Error(
@@ -77,16 +90,34 @@ export async function createCarousel({ deckPath, approvalPath, outputPath }) {
   }
   assertApprovedCopy(deck, approval);
 
+  if (update) {
+    let marker;
+    try {
+      marker = JSON.parse(await readFile(path.join(resolvedOutput, MARKER), "utf8"));
+    } catch {
+      throw new Error(
+        `${resolvedOutput} is not a carousel working copy; scaffold a new one without --update.`
+      );
+    }
+    if (marker.rendererVersion !== RENDERER_VERSION) {
+      throw new Error(
+        `${resolvedOutput} was made by an older renderer; scaffold a new working copy without --update.`
+      );
+    }
+    await writeDeck(resolvedOutput, deck);
+    return resolvedOutput;
+  }
+
   const rendererPath = await resolveRendererPath();
   await ensureSafeOutput(resolvedOutput);
   await cp(rendererPath, resolvedOutput, {
     recursive: true,
     filter: (source) => rendererSourceFilter(rendererPath, source)
   });
-  await mkdir(path.join(resolvedOutput, "public"), { recursive: true });
+  await writeDeck(resolvedOutput, deck);
   await writeFile(
-    path.join(resolvedOutput, "public", "deck.json"),
-    `${JSON.stringify(deck, null, 2)}\n`,
+    path.join(resolvedOutput, MARKER),
+    `${JSON.stringify({ rendererVersion: RENDERER_VERSION })}\n`,
     "utf8"
   );
 
@@ -102,17 +133,18 @@ async function runCli() {
   const deckPath = readArg("--deck");
   const approvalPath = readArg("--approval");
   const outputPath = readArg("--output");
+  const update = process.argv.includes("--update");
   if (!deckPath || !approvalPath || !outputPath) {
     console.error(
-      "Usage: node create-carousel.mjs --deck <deck.json> --approval <approval.json> --output <empty-directory>"
+      "Usage: node create-carousel.mjs --deck <deck.json> --approval <approval.json> --output <empty-directory> [--update]"
     );
     process.exitCode = 2;
     return;
   }
 
   try {
-    const created = await createCarousel({ deckPath, approvalPath, outputPath });
-    console.log(`Carousel working copy created: ${created}`);
+    const created = await createCarousel({ deckPath, approvalPath, outputPath, update });
+    console.log(`Carousel working copy ${update ? "updated" : "created"}: ${created}`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
