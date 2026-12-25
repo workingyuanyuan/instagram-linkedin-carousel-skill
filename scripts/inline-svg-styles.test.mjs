@@ -37,14 +37,7 @@ test("inlines computed presentation styles on every SVG descendant and restores 
   const values = new Map([
     [svg, { overflow: "visible" }],
     [route, { fill: "none", stroke: "rgb(169, 93, 53)" }],
-    [
-      label,
-      {
-        fill: "rgb(238, 228, 213)",
-        "font-family": '"Noto Serif TC Variable", serif',
-        "font-size": "18px"
-      }
-    ]
+    [label, { fill: "rgb(238, 228, 213)" }]
   ]);
 
   const restore = inlineSvgComputedStyles(root, (element) => ({
@@ -58,10 +51,6 @@ test("inlines computed presentation styles on every SVG descendant and restores 
   });
   assert.deepEqual(label.properties.get("fill"), {
     value: "rgb(238, 228, 213)",
-    priority: ""
-  });
-  assert.deepEqual(label.properties.get("font-family"), {
-    value: '"Noto Serif TC Variable", serif',
     priority: ""
   });
 

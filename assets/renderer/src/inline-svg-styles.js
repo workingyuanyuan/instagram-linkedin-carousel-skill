@@ -1,14 +1,7 @@
 const SVG_STYLE_PROPERTIES = [
-  "color",
   "fill",
   "fill-opacity",
-  "font-family",
-  "font-size",
-  "font-style",
-  "font-weight",
-  "letter-spacing",
   "opacity",
-  "paint-order",
   "stroke",
   "stroke-dasharray",
   "stroke-dashoffset",
@@ -17,7 +10,6 @@ const SVG_STYLE_PROPERTIES = [
   "stroke-miterlimit",
   "stroke-opacity",
   "stroke-width",
-  "text-anchor",
   "vector-effect"
 ];
 
