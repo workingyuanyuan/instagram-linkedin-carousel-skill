@@ -1,17 +1,5 @@
 # Dependencies
 node_modules/
-.pnpm-store/
-
-# Next.js build output
-.next/
-out/
-build/
-
-# Package manager lockfiles from sub-PMs
-# Keep bun.lock — that's our canonical package manager
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
 
 # Environment
 .env
@@ -36,7 +24,6 @@ Thumbs.db
 
 # Generated carousels / exports
 exports/
-*.carousel.png
 01-*.png
 02-*.png
 03-*.png
@@ -50,8 +37,6 @@ exports/
 
 # Temp work dirs
 /tmp/
-.tmp-e2e/
-.tmp-e2e-leftover/
 prototype/
 
 # Локальные рабочие материалы (черновики, заметки, тестовые посты)
