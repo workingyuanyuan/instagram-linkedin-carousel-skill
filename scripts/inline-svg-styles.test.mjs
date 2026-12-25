@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  SVG_STYLE_PROPERTIES,
-  inlineSvgComputedStyles
-} from "../assets/renderer/src/inline-svg-styles.js";
+import { inlineSvgComputedStyles } from "../assets/renderer/src/inline-svg-styles.js";
 
 function fakeElement(initialStyle = null) {
   const properties = new Map();
@@ -55,8 +52,6 @@ test("inlines computed presentation styles on every SVG descendant and restores 
     getPropertyValue: (property) => values.get(element)?.[property] ?? ""
   }));
 
-  assert.ok(SVG_STYLE_PROPERTIES.includes("fill"));
-  assert.ok(SVG_STYLE_PROPERTIES.includes("stroke"));
   assert.deepEqual(route.properties.get("stroke"), {
     value: "rgb(169, 93, 53)",
     priority: ""

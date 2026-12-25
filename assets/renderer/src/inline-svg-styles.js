@@ -1,4 +1,4 @@
-export const SVG_STYLE_PROPERTIES = [
+const SVG_STYLE_PROPERTIES = [
   "color",
   "fill",
   "fill-opacity",
