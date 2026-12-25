@@ -30,7 +30,6 @@
   --text-accent: #7c4120;
   --accent-line: #a95d35;
   --rule: color-mix(in srgb, var(--text-accent) 28%, transparent);
-  --leak: 0 0 0;
   --grain-opacity: 0.08;
   --grain-blend: multiply;
 }
@@ -214,8 +213,6 @@
 }
 
 .title {
-  color: var(--text);
-  font-family: var(--font-serif);
   font-size: var(--title-size);
   font-weight: 600;
   line-height: 1.18;
@@ -257,7 +254,6 @@
 
 .marker-item,
 .ledger-row {
-  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -453,7 +449,6 @@
 
 .switchboard-hub {
   flex: none;
-  width: auto;
   height: min(100%, calc(420 * var(--u)));
   min-height: calc(260 * var(--u));
   aspect-ratio: 1;
