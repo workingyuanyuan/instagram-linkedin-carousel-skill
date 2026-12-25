@@ -195,7 +195,6 @@ function lowerFieldHeight(slide) {
 }
 
 export function estimatedOverflow(slide, lang = deckLanguage(slide)) {
-  if (!slide || typeof slide !== "object") return 0;
   const { width, height, zoneGap, stackGap } = SLIDE;
   const titleSize = slide.type === "cover" ? SIZE.coverTitle : SIZE.title;
   const body = textHeight(slide.body, SIZE.body, TYPE.body.lineHeight, width, TYPE.body, lang);
