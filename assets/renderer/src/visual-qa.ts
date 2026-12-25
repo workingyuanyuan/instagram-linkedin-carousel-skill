@@ -377,7 +377,6 @@ function backgroundFailures(
     const { max } = stats(all);
     if (max > 65) failures.push(`background luma peaks at ${max.toFixed(0)} (ceiling 65)`);
     if (share((v) => v >= 48) >= 0.04) failures.push("background luma ≥ 48 covers 4% or more");
-    if (share((v) => v >= 80) >= 0.0015) failures.push("background luma ≥ 80 covers 0.15% or more");
     if (share((v) => v < 32) < 0.84) failures.push("background luma < 32 covers less than 84%");
     const blocks = blockMeans(data, fullFrame, 8);
     const chromatic = blocks.filter(([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b) >= 12);
