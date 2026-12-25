@@ -37,8 +37,7 @@ function wordOverflowPx(content: HTMLElement) {
  * boxes taller than the line height do not count as overflow.
  */
 export function overflowPx(slide: HTMLElement) {
-  const content = slide.querySelector<HTMLElement>(".slide-content");
-  if (!content) return 0;
+  const content = slide.querySelector<HTMLElement>(".slide-content")!;
   const bottom = content.getBoundingClientRect().bottom;
   let overflow = Math.max(
     0,
@@ -420,8 +419,7 @@ function backgroundFailures(
 
 /** Captures the slide with its content hidden: base, leaks and grain only. */
 async function backgroundRaster(element: HTMLElement) {
-  const content = element.querySelector<HTMLElement>(".slide-content");
-  if (!content) throw new Error("missing content layer");
+  const content = element.querySelector<HTMLElement>(".slide-content")!;
   content.style.visibility = "hidden";
   try {
     return await pixels(await captureSlide(element, { skipFonts: true }));
