@@ -445,8 +445,7 @@ export async function runVisualQa(
   preview: HTMLElement,
   slides: Slide[],
   elements: HTMLElement[],
-  status: HTMLElement,
-  fit: () => Promise<void>
+  status: HTMLElement
 ) {
   const failures = fontFailures();
   const report = document.createElement("section");
@@ -459,7 +458,6 @@ export async function runVisualQa(
 
   for (const theme of THEMES) {
     preview.dataset.theme = theme;
-    await fit();
     const group = document.createElement("section");
     group.className = "qa-raster-group";
     group.dataset.theme = theme;
@@ -507,7 +505,6 @@ export async function runVisualQa(
   }
 
   preview.dataset.theme = originalTheme;
-  await fit();
   const unique = [...new Set(failures)];
   if (unique.length) {
     const list = document.createElement("pre");
