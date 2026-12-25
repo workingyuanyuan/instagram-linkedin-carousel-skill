@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateDeck } from "./validate-deck.mjs";
+import { deckLanguage, estimatedOverflow, validateDeck } from "./validate-deck.mjs";
 
 const validDeck = {
   platform: "instagram",
@@ -320,8 +320,7 @@ test("accepts a deck without surface and a CJK list that fills each line exactly
   assert.deepEqual(validateDeck(deck), []);
 });
 
-test("estimates a Latin body in a Chinese deck at the Chinese leading", async () => {
-  const { estimatedOverflow, deckLanguage } = await import("./validate-deck.mjs");
+test("estimates a Latin body in a Chinese deck at the Chinese leading", () => {
   const slide = {
     id: "02",
     type: "editorial",
