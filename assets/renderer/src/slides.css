@@ -30,7 +30,6 @@
   --text-accent: #7c4120;
   --accent-line: #a95d35;
   --rule: color-mix(in srgb, var(--text-accent) 28%, transparent);
-  --leak: 0 0 0;
   --grain-opacity: 0.08;
   --grain-blend: multiply;
 }
@@ -214,8 +213,6 @@
 }
 
 .title {
-  color: var(--text);
-  font-family: var(--font-serif);
   font-size: var(--title-size);
   font-weight: 600;
   line-height: 1.18;
@@ -257,7 +254,6 @@
 
 .marker-item,
 .ledger-row {
-  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -300,7 +296,9 @@
   font-weight: 400;
 }
 
-.ledger-description {
+.ledger-description,
+.route-item,
+.rail-description {
   color: var(--text-muted);
   font-size: var(--body-size);
   line-height: 1.4;
@@ -361,7 +359,8 @@
   font-family: var(--font-sans);
 }
 
-.route-label {
+.route-label,
+.rail-primary {
   font-size: var(--label-size);
   font-weight: 600;
   line-height: 1.3;
@@ -371,12 +370,6 @@
 .route-step--label-only .route-label {
   font-size: var(--body-size);
   line-height: 1.05;
-}
-
-.route-item {
-  color: var(--text-muted);
-  font-size: var(--body-size);
-  line-height: 1.4;
 }
 
 /* Rails: equal-length lines; length carries no quantity. */
@@ -392,13 +385,6 @@
   display: flex;
   flex-direction: column;
   gap: calc(14 * var(--u));
-}
-
-.rail-primary {
-  font-size: var(--label-size);
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0.02em;
 }
 
 .rail--label-only .rail-primary {
@@ -427,12 +413,6 @@
   transform: translateY(-50%);
 }
 
-.rail-description {
-  color: var(--text-muted);
-  font-size: var(--body-size);
-  line-height: 1.4;
-}
-
 .slide-note {
   flex: none;
   padding-top: var(--stack-gap);
@@ -453,7 +433,6 @@
 
 .switchboard-hub {
   flex: none;
-  width: auto;
   height: min(100%, calc(420 * var(--u)));
   min-height: calc(260 * var(--u));
   aspect-ratio: 1;
@@ -469,12 +448,7 @@
   stroke-dasharray: 5 9;
 }
 
-.hub-core {
-  fill: none;
-  stroke: var(--accent-line);
-  stroke-width: 4;
-}
-
+.hub-core,
 .hub-route {
   fill: none;
   stroke: var(--accent-line);

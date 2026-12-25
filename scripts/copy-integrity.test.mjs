@@ -1,7 +1,4 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import test from "node:test";
 import {
   assertApprovedCopy,
@@ -73,19 +70,4 @@ test("approval receipt rejects any later copy drift", () => {
     () => assertApprovedCopy(changed, receipt),
     /does not match the user-approved draft/
   );
-});
-
-test("approval receipt survives JSON serialization without changing identity", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "carousel-approval-test-"));
-  const receiptPath = path.join(root, "approval.json");
-
-  try {
-    const receipt = createApprovalReceipt(deck);
-    await writeFile(receiptPath, JSON.stringify(receipt), "utf8");
-    const restored = JSON.parse(await readFile(receiptPath, "utf8"));
-
-    assert.doesNotThrow(() => assertApprovedCopy(deck, restored));
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
 });

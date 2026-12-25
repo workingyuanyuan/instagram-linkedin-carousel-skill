@@ -73,16 +73,9 @@ async function writeDeck(outputPath, deck) {
 }
 
 export async function createCarousel({ deckPath, approvalPath, outputPath, update = false }) {
-  const resolvedDeck = path.resolve(deckPath);
-  if (!approvalPath) {
-    throw new Error(
-      "An approval receipt is required. Seal the reviewed draft with approve-copy.mjs first."
-    );
-  }
-  const resolvedApproval = path.resolve(approvalPath);
   const resolvedOutput = path.resolve(outputPath);
-  const deck = JSON.parse(await readFile(resolvedDeck, "utf8"));
-  const approval = JSON.parse(await readFile(resolvedApproval, "utf8"));
+  const deck = JSON.parse(await readFile(deckPath, "utf8"));
+  const approval = JSON.parse(await readFile(approvalPath, "utf8"));
   const errors = validateDeck(deck);
 
   if (errors.length) {

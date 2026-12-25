@@ -64,16 +64,14 @@ async function start() {
   const status = app.querySelector<HTMLElement>(".export-status")!;
   const exportButtons = [...app.querySelectorAll<HTMLButtonElement>(".export-button")];
   const elements = [...preview.querySelectorAll<HTMLElement>(".slide")];
-  const fit = () => fitSlides(preview);
-  await fit();
+  await fitSlides(preview);
 
   app.querySelectorAll<HTMLButtonElement>(".theme-control").forEach((button) => {
-    button.addEventListener("click", async () => {
+    button.addEventListener("click", () => {
       preview.dataset.theme = button.dataset.themeValue;
       app.querySelectorAll(".theme-control").forEach((candidate) =>
         candidate.setAttribute("aria-pressed", String(candidate === button))
       );
-      await fit();
     });
   });
 
@@ -99,7 +97,7 @@ async function start() {
 
   if (new URL(window.location.href).searchParams.has("qa")) {
     exportButtons.forEach((button) => (button.disabled = true));
-    await runVisualQa(app, preview, deck.slides, elements, status, fit);
+    await runVisualQa(app, preview, deck.slides, elements, status);
     exportButtons.forEach((button) => (button.disabled = false));
   }
 }

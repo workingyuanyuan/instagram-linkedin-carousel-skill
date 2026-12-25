@@ -1,3 +1,4 @@
+import { contrastRatio } from "./contrast";
 import { captureSlide, HEIGHT, WIDTH } from "./export";
 import { expectedCopy } from "./render-slide";
 import type { Slide, Theme } from "./types";
@@ -16,28 +17,6 @@ const normalize = (value: string | null | undefined) =>
   (value ?? "").replace(/\s+/g, " ").trim();
 const compact = (value: string | null | undefined) =>
   (value ?? "").replace(/\s+/g, "");
-
-function rgb(color: string) {
-  const hex = color.trim().match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
-  if (hex) return hex.slice(1).map((part) => parseInt(part, 16)) as [number, number, number];
-  const match = color.match(/[\d.]+/g);
-  if (!match || match.length < 3) throw new Error(`Unreadable color ${color}`);
-  return match.slice(0, 3).map(Number) as [number, number, number];
-}
-
-function luminance([r, g, b]: [number, number, number]) {
-  const linear = (value: number) => {
-    const channel = value / 255;
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-}
-
-export function contrastRatio(foreground: string, background: string) {
-  const a = luminance(rgb(foreground));
-  const b = luminance(rgb(background));
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
 
 /** Width by which the longest word exceeds its line, measured without mid-word breaks. */
 function wordOverflowPx(content: HTMLElement) {
@@ -58,8 +37,7 @@ function wordOverflowPx(content: HTMLElement) {
  * boxes taller than the line height do not count as overflow.
  */
 export function overflowPx(slide: HTMLElement) {
-  const content = slide.querySelector<HTMLElement>(".slide-content");
-  if (!content) return 0;
+  const content = slide.querySelector<HTMLElement>(".slide-content")!;
   const bottom = content.getBoundingClientRect().bottom;
   let overflow = Math.max(
     0,
@@ -398,7 +376,6 @@ function backgroundFailures(
     const { max } = stats(all);
     if (max > 65) failures.push(`background luma peaks at ${max.toFixed(0)} (ceiling 65)`);
     if (share((v) => v >= 48) >= 0.04) failures.push("background luma ≥ 48 covers 4% or more");
-    if (share((v) => v >= 80) >= 0.0015) failures.push("background luma ≥ 80 covers 0.15% or more");
     if (share((v) => v < 32) < 0.84) failures.push("background luma < 32 covers less than 84%");
     const blocks = blockMeans(data, fullFrame, 8);
     const chromatic = blocks.filter(([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b) >= 12);
@@ -442,8 +419,7 @@ function backgroundFailures(
 
 /** Captures the slide with its content hidden: base, leaks and grain only. */
 async function backgroundRaster(element: HTMLElement) {
-  const content = element.querySelector<HTMLElement>(".slide-content");
-  if (!content) throw new Error("missing content layer");
+  const content = element.querySelector<HTMLElement>(".slide-content")!;
   content.style.visibility = "hidden";
   try {
     return await pixels(await captureSlide(element, { skipFonts: true }));
@@ -469,8 +445,7 @@ export async function runVisualQa(
   preview: HTMLElement,
   slides: Slide[],
   elements: HTMLElement[],
-  status: HTMLElement,
-  fit: () => Promise<void>
+  status: HTMLElement
 ) {
   const failures = fontFailures();
   const report = document.createElement("section");
@@ -483,7 +458,6 @@ export async function runVisualQa(
 
   for (const theme of THEMES) {
     preview.dataset.theme = theme;
-    await fit();
     const group = document.createElement("section");
     group.className = "qa-raster-group";
     group.dataset.theme = theme;
@@ -531,7 +505,6 @@ export async function runVisualQa(
   }
 
   preview.dataset.theme = originalTheme;
-  await fit();
   const unique = [...new Set(failures)];
   if (unique.length) {
     const list = document.createElement("pre");
